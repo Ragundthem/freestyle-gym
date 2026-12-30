@@ -6,6 +6,7 @@ A freestyle and songwriting training game. You get a 30-day plan where each day 
 
 - **Booth:** live mic transcription, rhyme and prompt highlighting, a flow streak timer, recorded takes with the beat mixed in, and a "steal your best lines" picker.
 - **Beats:** Rage, Jerk / digi, Plugg, Dark trap, Bounce and Boom bap. Every sound is synthesized in the browser, so there are no audio files. You can set any BPM from 60 to 180, with quick buttons for 104, 114, 120, 140 and 150.
+- **My beats:** load your own instrumentals (MP3, WAV, M4A). They loop under the drill, get saved into your recorded takes, and the BPM is detected automatically (or tap it in). You can also paste YouTube type beat links, which play in the YouTube player.
 - **Pen:** a song notebook with a live rhyme map (AABB letters, syllables per bar, flags on bars whose rhythm is off). It also has study mode for breaking down other rappers' verses, a rhyme bank, a line bank, and .txt export.
 - **Studio:** producer ear training. It has six drum levels (kick only up to full patterns with rolls, open hats and percs), 808 ear, 808 tuning (find the root under a loop in a random key), melody ear, timed speed rounds, and a Beat ID quiz for style and BPM.
 - **Sketch pad:** program drums, 808 and melody on a 16-step grid. Load lane starters, choose chord loops, and export MIDI.
@@ -36,8 +37,9 @@ Every MIDI file has a Drums track (channel 10: kick 36, snare 38, clap 39, close
 - **Use headphones** so the mic hears you, not the beat.
 - **Where your data lives:** everything is saved in the browser on that device. Progress, songs and banks go in localStorage, and audio takes go in IndexedDB. Use **Progress → Export backup** to move to a new device. Audio takes aren't included in backups, so download any you want to keep.
 - **Rhyme bank:** this uses the free [Datamuse API](https://www.datamuse.com/api/), so it needs internet. Everything else works offline once the app has loaded.
+- **YouTube beats** play through YouTube's own player, so they aren't in your recorded takes. Download free-for-practice type beats as MP3 if you want them in takes.
 - **Rhyme detection is a rough sound match.** It's a hype meter, not a judge.
 
 ## Updating
 
-Edit `index.html`, then bump `VERSION` in `sw.js` (it's at `fgym-v2` now, so use `fgym-v3` next) so phones pick up the new version.
+Edit `index.html`, then bump `VERSION` in `sw.js` (it's at `fgym-v5` now, so use `fgym-v6` next) so phones pick up the new version.

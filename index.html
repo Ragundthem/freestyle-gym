@@ -189,6 +189,19 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
 .checks{display:grid;gap:8px;margin-top:14px}
 .ck{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:12px;padding:12px 14px;min-height:44px;cursor:pointer}
 .ck input{flex:none;margin-top:2px}
+.lib{width:100%;background:var(--panel2);border-radius:16px;padding:12px 14px;margin-top:4px}
+.lib summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}
+.beatlist{display:grid;gap:8px;margin-top:12px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#140b0e;border-radius:12px;padding:10px 12px}
+.brow b{overflow-wrap:anywhere;font-size:15px}
+.brow .row{gap:6px}
+.brow input{width:70px;min-height:36px;padding:4px 8px}
+.brow.cur{outline:2px solid var(--red)}
+.ytwrap{width:100%;max-width:420px;border-radius:14px;overflow:hidden}
+.ytwrap iframe{display:block;width:100%;aspect-ratio:16/9;height:auto}
+.finds{display:grid;gap:8px;margin-top:8px}
+.find{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;background:#140b0e;border-radius:12px;padding:8px 12px}
+.find .row{gap:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -235,6 +248,7 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
         <button class="go" id="go" type="button">Start session</button>
         <div class="controls">
           <label for="style">Beat <select id="style"></select></label>
+          <button type="button" class="sm" id="tap">Tap BPM</button>
           <label for="bpm">BPM <input id="bpm" type="number" min="60" max="180" step="1" value="114" inputmode="numeric" style="width:84px;font:inherit;font-size:16px;background:#140b0e;color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 10px"></label>
         </div>
         <div class="controls" id="bpmChips"></div>
@@ -244,6 +258,18 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
           <label for="recOn"><input id="recOn" type="checkbox" checked> Record take</label>
         </div>
         <p class="note" id="styleNote" style="text-align:center;max-width:46ch"></p>
+        <div id="ytWrap" class="ytwrap" hidden><div id="ytBox"></div></div>
+        <details class="lib" id="lib">
+          <summary>My beats — load real instrumentals</summary>
+          <p class="note">Add type beats you downloaded, beats you made in FL, or instrumentals you own. They stay on this device. MP3, WAV and M4A all work.</p>
+          <div class="row" style="margin-top:10px"><label class="btn red sm" for="beatFile">Add beat files</label><input type="file" id="beatFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden></div>
+          <form id="ytForm" class="row" style="margin-top:10px"><input type="text" id="ytUrl" placeholder="Paste a YouTube type beat link" autocomplete="off" style="flex:1;min-width:180px"><button type="submit" class="sm">Add link</button></form>
+          <p class="note" id="libNote" style="margin-top:6px">YouTube beats play in the YouTube player and aren't saved in your recorded takes. Files are.</p>
+          <h4 class="bk" style="margin-top:14px">Find beats</h4>
+          <p class="note">Opens YouTube. Found one you like? Tap Share, then Copy link, and paste it above. For a beat that shows up in your recorded takes, grab the free download from the producer's description and add the file.</p>
+          <div class="finds"><div class="find"><b>Xaviersobased</b><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=Xaviersobased+type+beat" target="_blank" rel="noopener">Type beats</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Xaviersobased+type+beat+free+download" target="_blank" rel="noopener">Free downloads</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Xaviersobased+instrumental" target="_blank" rel="noopener">Instrumentals</a></div></div><div class="find"><b>Nettspend</b><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=Nettspend+type+beat" target="_blank" rel="noopener">Type beats</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Nettspend+type+beat+free+download" target="_blank" rel="noopener">Free downloads</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Nettspend+instrumental" target="_blank" rel="noopener">Instrumentals</a></div></div><div class="find"><b>Yhapojj</b><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=Yhapojj+type+beat" target="_blank" rel="noopener">Type beats</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Yhapojj+type+beat+free+download" target="_blank" rel="noopener">Free downloads</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Yhapojj+instrumental" target="_blank" rel="noopener">Instrumentals</a></div></div><div class="find"><b>Playboi Carti</b><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=Playboi+Carti+type+beat" target="_blank" rel="noopener">Type beats</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Playboi+Carti+type+beat+free+download" target="_blank" rel="noopener">Free downloads</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Playboi+Carti+instrumental" target="_blank" rel="noopener">Instrumentals</a></div></div><div class="find"><b>Pradabagshawty</b><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=Pradabagshawty+type+beat" target="_blank" rel="noopener">Type beats</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Pradabagshawty+type+beat+free+download" target="_blank" rel="noopener">Free downloads</a><a class="btn sm" href="https://www.youtube.com/results?search_query=Pradabagshawty+instrumental" target="_blank" rel="noopener">Instrumentals</a></div></div></div>
+          <div class="beatlist" id="beatList"></div>
+        </details>
       </div>
     </div>
     <div class="side">
@@ -584,37 +610,104 @@ function sched(){const st=STYLES[$("style").value];if(!st||!st.k)return;const bp
   if(st.mel&&st.melSteps.includes(s)){const idx=st.melSteps.indexOf(s);const d=root+[0,2,4,7,4,2,0,4,2,0][idx%10];const len=st.mel==="saw"?six*1.6:st.mel==="square"?six*.8:st.mel==="bell"?six*3:six*2.5;voice(t,midi(deg(d,st.oct)),st.mel,len);if(st.stutter&&idx%3===1)voice(t+six/2,midi(deg(d,st.oct)),st.mel,six*.4,.6)}
   if(st.pad&&s===0){[0,2,4].forEach(x=>voice(t,midi(deg(root+x,1)),"pad",six*16))}
   nextT+=six;step++}}
-function beatStart(){const st=STYLES[$("style").value];if(!st||!st.k)return;try{ensureAc();beatStop();step=0;last808=null;nextT=ac.currentTime+.08;beatT=setInterval(sched,25)}catch(e){}}
-function beatStop(){clearInterval(beatT);beatT=null}
+let myBeats=[],bufCache={},fileSrc=null,ytPlayer=null,ytReady=null,ytOn=false,ytCur=null,playTok=0;
+function curSrc(){const v=$("style").value||"";if(v.startsWith("file:"))return{kind:"file",b:myBeats.find(x=>"file:"+x.id===v)};if(v.startsWith("yt:"))return{kind:"yt",y:(S.yt||[]).find(x=>"yt:"+x.id===v)};return{kind:"synth",st:STYLES[v]}}
+function beatStart(){beatStop();const c=curSrc();if(c.kind==="file"){if(c.b)playFile(c.b);return}if(c.kind==="yt"){if(c.y)ytPlay(c.y);return}const st=c.st;if(!st||!st.k)return;try{ensureAc();step=0;last808=null;nextT=ac.currentTime+.08;beatT=setInterval(sched,25)}catch(e){}}
+function beatStop(){playTok++;clearInterval(beatT);beatT=null;if(fileSrc){try{fileSrc.stop()}catch(e){}fileSrc=null}if(ytOn){ytOn=false;try{ytPlayer&&ytPlayer.pauseVideo()}catch(e){}}}
+const beatActive=()=>!!(beatT||fileSrc||ytOn);
 $("style").innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join("");
 $("bpmChips").innerHTML=[104,114,120,140,150].map(b=>`<button type="button" class="sm" data-bpm="${b}">${b}</button>`).join("");
 function markBpm(){const v=getBpm();document.querySelectorAll("[data-bpm]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.bpm===v));document.querySelectorAll("[data-bpm]").forEach(b=>{b.style.background=+b.dataset.bpm===v?"var(--ink)":"";b.style.color=+b.dataset.bpm===v?"var(--bg)":""})}
 function beatPrefs(){try{localStorage.setItem("fgymBeat",JSON.stringify({style:$("style").value,bpm:getBpm()}))}catch(e){}}
 try{const bp=JSON.parse(localStorage.getItem("fgymBeat")||"null");if(bp&&STYLES[bp.style]){$("style").value=bp.style;$("bpm").value=bp.bpm}else $("style").value="jerk"}catch(e){$("style").value="jerk"}
-function styleNote(){const st=STYLES[$("style").value];$("styleNote").textContent=st.note||"Drills run silent. Hum your own beat or play one from your phone."}
+function styleNote(){const c=curSrc();if(c.kind==="file"){$("styleNote").textContent=c.b?"Your beat: "+c.b.name+". It loops for the whole drill, and prompts change every 4 bars at "+getBpm()+" BPM — fix the BPM if they feel off.":"";return}if(c.kind==="yt"){$("styleNote").textContent="YouTube beat. Use headphones so the mic only hears you. Prompts follow the BPM box.";return}const st=c.st||{};$("styleNote").textContent=st.note||"Drills run silent. Hum your own beat or play one from your phone."}
 styleNote();markBpm();
 let previewing=false;
-$("preview").addEventListener("click",()=>{if(run)return;if(previewing){beatStop();previewing=false;$("preview").textContent="Preview beat";return}beatStart();previewing=!!beatT;if(previewing)$("preview").textContent="Stop preview"});
-$("bpmChips").addEventListener("click",e=>{const b=e.target.closest("[data-bpm]");if(!b)return;$("bpm").value=b.dataset.bpm;markBpm();beatPrefs()});
-$("bpm").addEventListener("change",()=>{$("bpm").value=getBpm();markBpm();beatPrefs()});
-$("style").addEventListener("change",()=>{styleNote();beatPrefs();if(beatT){beatStart()}});
-$("vol").addEventListener("input",()=>{if(master)master.gain.value=+$("vol").value});
+$("preview").addEventListener("click",()=>{if(run)return;if(previewing){beatStop();previewing=false;$("preview").textContent="Preview beat";return}beatStart();previewing=curSrc().kind!=="synth"||!!beatT;if(previewing)$("preview").textContent="Stop preview"});
+$("bpmChips").addEventListener("click",e=>{const b=e.target.closest("[data-bpm]");if(!b)return;$("bpm").value=b.dataset.bpm;markBpm();beatPrefs();saveSrcBpm()});
+$("bpm").addEventListener("change",()=>{$("bpm").value=getBpm();markBpm();beatPrefs();saveSrcBpm()});
+$("style").addEventListener("change",()=>{const was=beatActive();onPick();beatPrefs();if(was)beatStart()});
+$("vol").addEventListener("input",()=>{if(master)master.gain.value=+$("vol").value;try{ytPlayer&&ytPlayer.setVolume(Math.round(+$("vol").value*100))}catch(e){}});
 
 /* ---------- speech ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)$("micnote").textContent="Live transcription needs Chrome, Edge or Safari. This browser runs honor mode: rap out loud and check in at the end.";
 let rec=null;
-function recStart(){try{rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang="en-US";
+let dictNS=null;
+try{window.claude?.use?.("dictation")?.then(d=>{if(!d)return;dictNS=d;$("micnote").textContent="Use headphones so the mic hears you, not the beat.";
+ d.onPartial(({text})=>{if(!run||run.ended||run.manual)return;run.partial=text||"";heard();show()});
+ d.onFinal(({text})=>{if(!run||run.manual)return;run.finals+=" "+(text||"");run.partial="";if(!run.ended){heard();show()}});
+ d.onState(({state,reason})=>{if(state!=="idle"||!run||run.ended||run.manual)return;if(reason==="viewer_stopped"){finish(false);return}if(reason==="stopped")return;
+  run.manual=true;run.micDead=true;$("onairT").textContent="Live · no mic";$("micnote").textContent="The mic stopped ("+String(reason||"unavailable")+"), so this session finishes in honor mode."})}).catch(()=>{})}catch(e){}
+function recStart(){if(dictNS){try{dictNS.start().catch(err=>{if(!run||run.ended)return;run.manual=true;run.micDead=true;$("onairT").textContent="Live · no mic";$("micnote").textContent=err&&err.code==="not_granted"?"Mic access was declined for this page. Turn it back on from the page's Permissions menu to get live scoring.":"The mic couldn't start here, so this session runs in honor mode."});return true}catch(e){return false}}
+ if(!SR)return false;try{rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang="en-US";
  rec.onresult=e=>{if(!run||run.ended)return;let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)run.finals+=" "+r[0].transcript;else interim+=r[0].transcript}run.partial=interim;heard();show()};
  rec.onerror=e=>{if(!run||run.ended)return;if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){run.manual=true;run.micDead=true;$("onairT").textContent="Live · no mic";$("micnote").textContent="Mic access was blocked, so this session runs in honor mode. Allow the mic in your browser's site settings to get live scoring."}};
  rec.onend=()=>{if(run&&!run.ended&&!run.micDead){run.finals+=" "+run.partial;run.partial="";try{rec.start()}catch(e){}}};
  rec.start();return true}catch(e){return false}}
-function recStop(){if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catch(e){}}}
+function recStop(){if(dictNS){return dictNS.stop().catch(()=>{})}if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catch(e){}}}
 
 /* ---------- audio takes ---------- */
-const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("fgym",1);r.onupgradeneeded=()=>r.result.createObjectStore("takes",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
- const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction("takes",mode);const q=fn(t.objectStore("takes"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
- return{put:v=>tx("readwrite",s=>s.put(v)),all:()=>tx("readonly",s=>s.getAll()),del:id=>tx("readwrite",s=>s.delete(id))}})();
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("fgym",2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains("takes"))db.createObjectStore("takes",{keyPath:"id"});if(!db.objectStoreNames.contains("beats"))db.createObjectStore("beats",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(mode,fn,st="takes")=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+ return{put:(v,st)=>tx("readwrite",s=>s.put(v),st),all:st=>tx("readonly",s=>s.getAll(),st),del:(id,st)=>tx("readwrite",s=>s.delete(id),st)}})();
+/* ---------- my beats: files + YouTube ---------- */
+const bpmFromName=n=>{const m=String(n).match(/(\d{2,3})\s*bpm/i)||String(n).match(/bpm\s*(\d{2,3})/i);const v=m?+m[1]:0;return v>=60&&v<=200?v:0};
+function detectBpm(buf){const sr=buf.sampleRate,ch=buf.getChannelData(0),hop=512;const s0=Math.min(Math.floor(sr*8),Math.max(0,ch.length-sr*30)),s1=Math.min(ch.length,s0+sr*45);const env=[];let prev=0;
+ for(let i=s0;i+hop<=s1;i+=hop){let e=0;for(let j=i;j<i+hop;j++)e+=ch[j]*ch[j];e=Math.sqrt(e/hop);env.push(Math.max(0,e-prev));prev=e}
+ const fps=sr/hop;const ac=lag=>{const L=Math.floor(lag),f=lag-L;if(L+1>=env.length)return 0;let sum=0,n=0;for(let i=0;i+L+1<env.length;i++){sum+=env[i]*(env[i+L]*(1-f)+env[i+L+1]*f);n++}return n?sum/n:0};
+ let best=-1,bpm=0;for(let b=60;b<=190;b+=.5){const lag=fps*60/b;const sc=ac(lag)+ac(2*lag)+ac(4*lag)*.5+ac(lag/2)*.5;if(sc>best){best=sc;bpm=b}}
+ bpm=Math.round(bpm);if(!bpm)return 0;while(bpm<85)bpm*=2;while(bpm>185)bpm=Math.round(bpm/2);return bpm}
+async function getBuf(b){if(bufCache[b.id])return bufCache[b.id];ensureAc();const ab=await b.blob.arrayBuffer();const buf=await new Promise((res,rej)=>{const pr=ac.decodeAudioData(ab,res,rej);if(pr&&pr.catch)pr.catch(rej)});bufCache[b.id]=buf;return buf}
+async function playFile(b){const tok=playTok;try{ensureAc();const buf=await getBuf(b);if(tok!==playTok)return;const src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(master);src.start(ac.currentTime+.05,Math.min(b.off||0,buf.duration-1));fileSrc=src}catch(e){toast("Couldn't play that file. Try an MP3 or WAV.")}}
+function fillStyle(){const cur=$("style").value;const yt=S.yt||[];
+ $("style").innerHTML='<optgroup label="Built-in">'+Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join("")+"</optgroup>"
+  +(myBeats.length?'<optgroup label="My beats">'+myBeats.map(b=>`<option value="file:${esc(b.id)}">${esc(b.name)}</option>`).join("")+"</optgroup>":"")
+  +(yt.length?'<optgroup label="YouTube">'+yt.map(y=>`<option value="yt:${esc(y.id)}">${esc(y.name)}</option>`).join("")+"</optgroup>":"");
+ if([...$("style").options].some(o=>o.value===cur))$("style").value=cur}
+function onPick(){const c=curSrc();if(c.kind==="file"&&c.b&&c.b.bpm){$("bpm").value=c.b.bpm;markBpm()}if(c.kind==="yt"&&c.y){if(c.y.bpm){$("bpm").value=c.y.bpm;markBpm()}ytPrep(c.y)}else $("ytWrap").hidden=true;styleNote();renderBeatList()}
+function saveSrcBpm(){const c=curSrc(),v=getBpm();if(c.kind==="file"&&c.b){c.b.bpm=v;idb.put(c.b,"beats").catch(()=>{});renderBeatList()}if(c.kind==="yt"&&c.y){c.y.bpm=v;c.y.auto=false;save();renderBeatList()}}
+function renderBeatList(){const v=$("style").value,yt=S.yt||[];const row=(key,name,bpm,kind)=>`<div class="brow${v===key?" cur":""}"><div><b>${esc(name)}</b><div class="note">${kind}</div></div><div class="row"><input type="number" min="60" max="200" inputmode="numeric" value="${esc(bpm||"")}" placeholder="BPM" data-bb="${esc(key)}" aria-label="BPM for ${esc(name)}"><button type="button" class="sm" data-half="${esc(key)}" aria-label="Halve BPM">½</button><button type="button" class="sm" data-dbl="${esc(key)}" aria-label="Double BPM">×2</button><button type="button" class="sm${v===key?" red":""}" data-use="${esc(key)}">${v===key?"Using":"Use"}</button><button type="button" class="sm" data-rmb="${esc(key)}" aria-label="Remove ${esc(name)}">✕</button></div></div>`;
+ $("beatList").innerHTML=myBeats.map(b=>row("file:"+b.id,b.name,b.bpm,"File · loops in your takes")).join("")+yt.map(y=>row("yt:"+y.id,y.name,y.bpm,"YouTube")).join("")||'<p class="note">No beats yet. Tip: titles with "140 BPM" in them set the tempo automatically.</p>'}
+function findSrc(key){if(key.startsWith("file:"))return{kind:"file",o:myBeats.find(x=>"file:"+x.id===key)};return{kind:"yt",o:(S.yt||[]).find(x=>"yt:"+x.id===key)}}
+function setSrcBpm(key,val){const f=findSrc(key);if(!f.o)return;val=Math.round(val);if(!(val>=60&&val<=200))return;f.o.bpm=val;if(f.kind==="file")idb.put(f.o,"beats").catch(()=>{});else{f.o.auto=false;save()}if($("style").value===key){$("bpm").value=Math.min(180,val);markBpm();styleNote()}renderBeatList()}
+$("beatList").addEventListener("change",e=>{const i=e.target.closest("[data-bb]");if(i)setSrcBpm(i.dataset.bb,+i.value)});
+$("beatList").addEventListener("click",async e=>{const h=e.target.closest("[data-half]"),d=e.target.closest("[data-dbl]"),u=e.target.closest("[data-use]"),r=e.target.closest("[data-rmb]");
+ if(h){const f=findSrc(h.dataset.half);if(f.o&&f.o.bpm)setSrcBpm(h.dataset.half,f.o.bpm/2)}
+ if(d){const f=findSrc(d.dataset.dbl);if(f.o&&f.o.bpm)setSrcBpm(d.dataset.dbl,f.o.bpm*2)}
+ if(u){if(run)return;$("style").value=u.dataset.use;$("style").dispatchEvent(new Event("change"))}
+ if(r){if(!r.dataset.armed){r.dataset.armed=1;r.textContent="Sure?";setTimeout(()=>{if(r.isConnected){delete r.dataset.armed;r.textContent="✕"}},3000);return}
+  const key=r.dataset.rmb;if($("style").value===key){beatStop();$("style").value="jerk";onPick()}
+  if(key.startsWith("file:")){const id=key.slice(5);myBeats=myBeats.filter(x=>x.id!==id);delete bufCache[id];try{await idb.del(id,"beats")}catch(err){}}else{S.yt=(S.yt||[]).filter(x=>"yt:"+x.id!==key);save()}
+  fillStyle();styleNote();renderBeatList();beatPrefs()}});
+$("beatFile").addEventListener("change",async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;try{ensureAc()}catch(err){}let lastKey=null;
+ for(const f of files){if(f.size>80*1024*1024){toast(f.name+" is over 80 MB — export a smaller MP3");continue}
+  const b={id:uidg(),name:f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").trim().slice(0,80)||"My beat",bpm:bpmFromName(f.name),blob:f,at:Date.now()};
+  toast("Loading "+b.name+"…");
+  try{const buf=await getBuf(b);if(!b.bpm)b.bpm=detectBpm(buf);await idb.put(b,"beats");myBeats.push(b);lastKey="file:"+b.id}catch(err){delete bufCache[b.id];toast("Couldn't read "+f.name+". Try an MP3 or WAV.")}}
+ if(lastKey){fillStyle();$("style").value=lastKey;onPick();beatPrefs();const c=curSrc();toast("Added. BPM "+(c.b&&c.b.bpm?c.b.bpm+" (detected — fix it if it's off)":"unknown — tap it in"))}});
+/* youtube */
+const ytId=u=>{u=String(u).trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
+const ytStart=u=>{const m=String(u).match(/[?&]t=(\d+)/);return m?+m[1]:0};
+$("ytForm").addEventListener("submit",e=>{e.preventDefault();const url=$("ytUrl").value,vid=ytId(url);if(!vid){toast("That doesn't look like a YouTube link");return}
+ S.yt=S.yt||[];let y=S.yt.find(x=>x.vid===vid);if(!y){y={id:uidg(),vid,name:"YouTube beat "+(S.yt.length+1),bpm:0,auto:true,start:ytStart(url)};S.yt.push(y);save()}
+ $("ytUrl").value="";fillStyle();$("style").value="yt:"+y.id;onPick();beatPrefs();toast("Added. Hit Preview beat.")});
+function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(ytReady)return ytReady;ytReady=new Promise((res,rej)=>{const prevCb=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prevCb&&prevCb();res()};const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>rej(new Error("blocked"));document.head.appendChild(sc);setTimeout(()=>rej(new Error("timeout")),9000)});ytReady.catch(()=>{ytReady=null});return ytReady}
+function ytFail(){ytOn=false;$("ytWrap").hidden=true;$("libNote").textContent="YouTube couldn't load here. The Claude preview blocks YouTube; it works in the GitHub version of the app. Files work everywhere.";toast("YouTube is blocked in this preview — use the GitHub version or add a file")}
+function ytTitle(){try{const y=ytCur,t=ytPlayer.getVideoData().title;if(!y||!t)return;let ch=false;if(/^YouTube beat \d+$/.test(y.name)){y.name=t.slice(0,80);ch=true}if(y.auto&&!y.bpm){const b=bpmFromName(t);if(b){y.bpm=b;ch=true;if($("style").value==="yt:"+y.id){$("bpm").value=Math.min(180,b);markBpm()}}}if(ch){save();fillStyle();renderBeatList();styleNote()}}catch(e){}}
+async function ytPrep(y){$("ytWrap").hidden=false;try{await loadYT()}catch(e){ytFail();return}
+ if(!ytPlayer){await new Promise(res=>{ytCur=y;ytPlayer=new YT.Player("ytBox",{videoId:y.vid,playerVars:{playsinline:1,rel:0,start:y.start||0},events:{onReady:()=>{try{ytPlayer.setVolume(Math.round(+$("vol").value*100))}catch(e){}ytTitle();res()},onStateChange:e=>{if(e.data===1)ytTitle();if(e.data===0&&ytOn){ytPlayer.seekTo(ytCur.start||0,true);ytPlayer.playVideo()}}}})});return}
+ if(ytCur!==y){ytCur=y;try{ytPlayer.cueVideoById({videoId:y.vid,startSeconds:y.start||0})}catch(e){}}}
+function ytPlay(y){const go=()=>{try{ytOn=true;ytPlayer.setVolume(Math.round(+$("vol").value*100));ytPlayer.playVideo()}catch(e){}};
+ if(ytPlayer&&ytCur===y&&ytPlayer.playVideo){go();return}const tok=playTok;ytPrep(y).then(()=>{if(tok===playTok&&ytPlayer&&ytPlayer.playVideo)go()})}
+/* tap tempo */
+let taps=[];$("tap").addEventListener("click",()=>{const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);try{ensureAc();clk(ac.currentTime+.005,taps.length===1)}catch(e){}
+ if(taps.length>=4){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);let b=Math.round(60000/iv);while(b<60)b*=2;while(b>180)b=Math.round(b/2);$("bpm").value=b;markBpm();beatPrefs();saveSrcBpm();$("tap").textContent="Tap BPM · "+b}else $("tap").textContent="Tap "+(4-taps.length)+" more"});
+/* load library */
+(async()=>{try{myBeats=((await idb.all("beats"))||[]).sort((a,b)=>a.at-b.at)}catch(e){myBeats=[]}fillStyle();
+ try{const bp=JSON.parse(localStorage.getItem("fgymBeat")||"null");if(bp&&[...$("style").options].some(o=>o.value===bp.style)){$("style").value=bp.style;$("bpm").value=bp.bpm;markBpm()}}catch(e){}
+ const c=curSrc();if(c.kind==="yt"&&c.y)ytPrep(c.y);styleNote();renderBeatList()})();
+
 let mrec=null,micStream=null,mixDest=null,chunks=[];
 async function takeStart(){if(!$("recOn").checked||!window.MediaRecorder||!navigator.mediaDevices)return;try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!run||run.ended){micStream.getTracks().forEach(t=>t.stop());return}
  ensureAc();mixDest=ac.createMediaStreamDestination();const src=ac.createMediaStreamSource(micStream);const mg=ac.createGain();mg.gain.value=1.4;src.connect(mg).connect(mixDest);const bg=ac.createGain();bg.gain.value=.5;master.connect(bg);bg.connect(mixDest);mixDest._bg=bg;
@@ -635,8 +728,8 @@ $("go").addEventListener("click",()=>{if(run){finish(false);return}
  if(previewing){beatStop();previewing=false;$("preview").textContent="Preview beat"}
  plStop();
  const p=PLAN[sel-1];
- run={p,t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p),pi:-1,nextP:0,hits:new Set(),manual:!SR,ended:false};
- if(SR&&!recStart())run.manual=true;
+ run={p,t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p),pi:-1,nextP:0,hits:new Set(),manual:!(SR||dictNS),ended:false};
+ if(!run.manual&&!recStart())run.manual=true;
  beatStart();takeStart();
  $("result").hidden=true;$("go").textContent="Stop";$("go").classList.add("stop");$("onair").classList.add("live");$("onairT").textContent=run.manual?"Live · no mic":"On air";
  $("tx").innerHTML=run.manual?'<p class="empty">Honor mode: rap out loud anyway. You\'ll check in at the end.</p>':'<p class="empty">Listening…</p>';
@@ -660,7 +753,7 @@ function show(){const a=analyze((run.finals+" "+run.partial).trim());const nf=ru
 async function finish(full){if(!run||run.ended)return;run.ended=true;cancelAnimationFrame(tick.raf);beatStop();
  $("go").textContent="Start session";$("go").classList.remove("stop");$("onair").classList.remove("live");$("onairT").textContent="Off air";
  const r=run,p=r.p,el=Math.min(p.secs,(performance.now()-r.t0)/1000);
- recStop();await new Promise(z=>setTimeout(z,600));
+ await Promise.race([Promise.resolve(recStop()),new Promise(z=>setTimeout(z,2500))]);await new Promise(z=>setTimeout(z,400));
  if(r.manual){const tk=takeStop({day:p.day,drill:DRILLS[p.type].name,words:0});
   $("rTitle").textContent=full?"Time's up":"Stopped at "+fmt(el);$("rMsg").textContent="Honor mode: did you keep rapping out loud the whole time?";$("rGrid").innerHTML="";$("rLines").innerHTML="";
   $("rBtns").innerHTML='<button type="button" id="hYes">Yes, no stopping</button><button type="button" id="hNo">I stalled out</button>';$("result").hidden=false;
