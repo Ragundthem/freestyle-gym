@@ -573,7 +573,7 @@ const SCALE=[0,2,3,5,7,8,10];const ROOT=45;// A2
 const midi=n=>440*Math.pow(2,(n-69)/12);
 const deg=(d,o=0)=>ROOT+12*o+SCALE[((d%7)+7)%7]+12*Math.floor(d/7);
 let ac=null,master=null,comp=null,beatT=null,step=0,nextT=0,last808=null;
-function ensureAc(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master=ac.createGain();master.connect(comp).connect(ac.destination)}ac.resume();master.gain.value=+$("vol").value}
+function ensureAc(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master=ac.createGain();master.connect(comp).connect(ac.destination);ac.onstatechange=()=>{if(ac.state!=="running"&&(run||beatActive()))setTimeout(()=>ac.resume().catch(()=>{}),150)}}ac.resume();master.gain.value=+$("vol").value}
 const curves={};function curve(a){if(curves[a])return curves[a];const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*(1+a*4))/Math.tanh(1+a*4)}return curves[a]=c}
 let nbuf=null;function noiseBuf(){if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nbuf}
 function noise(t,dur,type,f,gain,q){const s=ac.createBufferSource();s.buffer=noiseBuf();const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
@@ -642,7 +642,7 @@ try{window.claude?.use?.("dictation")?.then(d=>{if(!d)return;dictNS=d;$("micnote
 function recStart(){if(dictNS){try{dictNS.start().catch(err=>{if(!run||run.ended)return;run.manual=true;run.micDead=true;$("onairT").textContent="Live · no mic";$("micnote").textContent=err&&err.code==="not_granted"?"Mic access was declined for this page. Turn it back on from the page's Permissions menu to get live scoring.":"The mic couldn't start here, so this session runs in honor mode."});return true}catch(e){return false}}
  if(!SR)return false;try{rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang="en-US";
  rec.onresult=e=>{if(!run||run.ended)return;let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)run.finals+=" "+r[0].transcript;else interim+=r[0].transcript}run.partial=interim;heard();show()};
- rec.onerror=e=>{if(!run||run.ended)return;if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){run.manual=true;run.micDead=true;$("onairT").textContent="Live · no mic";$("micnote").textContent="Mic access was blocked, so this session runs in honor mode. Allow the mic in your browser's site settings to get live scoring."}};
+ rec.onerror=e=>{if(!run||run.ended)return;if(e.error==="audio-capture"&&(run.capRetry||0)<2){run.capRetry=(run.capRetry||0)+1;killTake();$("micnote").textContent="The mic dropped (common with AirPods), so this take isn't being recorded. The live transcript reconnected.";return}if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){run.manual=true;run.micDead=true;$("onairT").textContent="Live · no mic";$("micnote").textContent="Mic access was blocked, so this session runs in honor mode. Allow the mic in your browser's site settings to get live scoring."}};
  rec.onend=()=>{if(run&&!run.ended&&!run.micDead){run.finals+=" "+run.partial;run.partial="";try{rec.start()}catch(e){}}};
  rec.start();return true}catch(e){return false}}
 function recStop(){if(dictNS){return dictNS.stop().catch(()=>{})}if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catch(e){}}}
@@ -709,6 +709,10 @@ let taps=[];$("tap").addEventListener("click",()=>{const n=performance.now();tap
  const c=curSrc();if(c.kind==="yt"&&c.y)ytPrep(c.y);styleNote();renderBeatList()})();
 
 let mrec=null,micStream=null,mixDest=null,chunks=[];
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+async function btMic(){try{const d=await navigator.mediaDevices.enumerateDevices();return d.some(x=>x.kind==="audioinput"&&/airpods|bluetooth|beats|buds|headset|hands-free|wireless/i.test(x.label||""))}catch(e){return false}}
+function killTake(){if(!mrec)return;const m=mrec;mrec=null;try{m.ondataavailable=null;m.onstop=null;m.stop()}catch(e){}if(micStream)micStream.getTracks().forEach(t=>t.stop());try{master.disconnect(mixDest._bg)}catch(e){}}
+async function takeMaybe(){if(!$("recOn").checked||!run)return;if(IOS&&!run.manual&&await btMic()){$("micnote").textContent="AirPods connected: on iPhone the live transcript and a recording can't share a Bluetooth mic, so this session scores you but doesn't save a take. Use wired headphones, or turn off Record take, to hide this note.";return}takeStart()}
 async function takeStart(){if(!$("recOn").checked||!window.MediaRecorder||!navigator.mediaDevices)return;try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!run||run.ended){micStream.getTracks().forEach(t=>t.stop());return}
  ensureAc();mixDest=ac.createMediaStreamDestination();const src=ac.createMediaStreamSource(micStream);const mg=ac.createGain();mg.gain.value=1.4;src.connect(mg).connect(mixDest);const bg=ac.createGain();bg.gain.value=.5;master.connect(bg);bg.connect(mixDest);mixDest._bg=bg;
  chunks=[];mrec=new MediaRecorder(mixDest.stream);mrec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mrec.start(1000)}catch(e){mrec=null}}
@@ -730,7 +734,7 @@ $("go").addEventListener("click",()=>{if(run){finish(false);return}
  const p=PLAN[sel-1];
  run={p,t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p),pi:-1,nextP:0,hits:new Set(),manual:!(SR||dictNS),ended:false};
  if(!run.manual&&!recStart())run.manual=true;
- beatStart();takeStart();
+ beatStart();takeMaybe();
  $("result").hidden=true;$("go").textContent="Stop";$("go").classList.add("stop");$("onair").classList.add("live");$("onairT").textContent=run.manual?"Live · no mic":"On air";
  $("tx").innerHTML=run.manual?'<p class="empty">Honor mode: rap out loud anyway. You\'ll check in at the end.</p>':'<p class="empty">Listening…</p>';
  tick.raf=requestAnimationFrame(tick)});
