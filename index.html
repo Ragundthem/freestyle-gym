@@ -202,6 +202,12 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
 .finds{display:grid;gap:8px;margin-top:8px}
 .find{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;background:#140b0e;border-radius:12px;padding:8px 12px}
 .find .row{gap:6px}
+.prompt.small{white-space:pre-line}
+mark.bad{color:#f2c14e;text-decoration:line-through}
+.pchk{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:4px;font-size:14px}
+.pchk li{opacity:.8}.pchk li.ok{opacity:1;font-weight:700}
+.rchk{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;font-weight:700}
+#diffRow button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -238,6 +244,7 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
         <h2 id="dName">No stop</h2>
         <p id="dDesc"></p>
         <p class="goal" id="dGoal"></p>
+        <div class="row" id="diffRow" style="margin-top:10px"></div>
       </div>
       <div class="stage">
         <span class="onair" id="onair"><i></i><span id="onairT">Off air</span></span>
@@ -333,7 +340,7 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
       <div class="tool">
         <h3>Rhyme bank</h3>
         <form id="rbForm" class="row"><input type="search" id="rbWord" placeholder="Key word, like grind" autocomplete="off" style="flex:1"><button type="submit" class="red">Find</button></form>
-        <div class="res" id="rbRes"><p class="note">Tap a word to drop it into your lyrics. Uses the free Datamuse word service, so it needs internet.</p></div>
+        <div class="res" id="rbRes"><p class="note">Tap a word to drop it into your lyrics. Works offline with 14,000 words built in.</p></div>
       </div>
       <div class="tool">
         <h3>Line bank</h3>
@@ -415,8 +422,8 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
 
   <h2 style="margin-top:30px">How you score</h2>
   <div class="how">
-    <div><b>Booth days</b><p>Go the full clock and hit the word goal (about 45 words a minute). Stopping early earns XP but leaves the day open.</p></div>
-    <div><b>Pen days</b><p>Write the day's bar count in your notebook. New bars you add today count toward it.</p></div>
+    <div><b>Booth days</b><p>Go the full clock and hit every goal: words per minute, prompt hit rate, chain rhymes or filler limit. Crush a drill and it levels up by itself; fail it 3 times and it eases off one level.</p></div>
+    <div><b>Pen days</b><p>Write the day's bar count, then pass every check on those bars: rhyme density, multis, syllable control, banned words. Pro and Elite add extra checks.</p></div>
     <div><b>Flow streak</b><p>Seconds rapping without a 3-second gap. Dead air resets it, so use filler bars.</p></div>
     <div><b>Daily missions</b><p>Booth, pen, a studio drill and 3 saved lines in one day unlock a 100 XP bonus.</p></div>
   </div>
@@ -435,34 +442,55 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
 <script>
 {
 /* ---------- data ---------- */
-const OBJECTS=["lamp","sneakers","phone","window","clock","couch","keys","mirror","pillow","remote","hoodie","fridge","speaker","backpack","coffee","door","headphones","notebook","chain","blinds","car","whistle","chalk","football","cat","rug","ceiling fan","tv","laptop","water bottle"];
-const TOPICS=["first car","Monday morning","football practice","money","city at night","mom's cooking","haters","winning","rainy day","phone on 1%","the GOAT","school bus","pizza","video games","pressure","summer","loyalty","comeback","first job","snow day","the gym","road trip","payday","late nights"];
-const ANCHORS=["fight","cold","flow","game","street","mind","real","grind","dream","town","heat","fame","time","bars","crown"];
-const HALVES=["I came up from the bottom with","They said I'd never make it, now","Clock keep ticking and","Late night in the studio,","Every time I touch the mic","Started with a notebook and","Got my mind on the money but","Pull up to the cypher like","They don't really want it with","I don't need a spotlight 'cause","Woke up feeling like","Look me in my eyes and","Ain't nobody hand me nothing,","Turn the beat up, watch me","If you ever doubted me,","Running through the city with","I been on the grind since","All this pressure made me","Couldn't stop me if you tried,","Every loss turned into"];
+const OBJECTS=["chandelier","thermostat","fire extinguisher","stapler","calculator","microwave","receipt","parking meter","traffic cone","stopwatch","shoelace","trampoline","stethoscope","vending machine","toothbrush","umbrella","passport","compass","lighthouse","binoculars","cactus","aquarium","ladder","hammock","padlock","skateboard","mailbox","scoreboard","mouthguard","helmet","clipboard","whiteboard","projector","eraser","protractor","highlighter","bus pass","laundromat","toaster","blender","spatula","frying pan","salt shaker","ketchup bottle","cereal box","ice tray","thermos","coffee mug","kettle","candle","matchbox","flashlight","batteries","extension cord","router","keyboard","webcam","ring light","tripod","pop filter","subwoofer","record player","cassette","guitar pick","drumstick","metronome","trophy","jersey","cleats","whistle","ice bath","treadmill","dumbbell","jump rope","basketball hoop","pool table","dartboard","chessboard","dice","poker chips","slot machine","lottery ticket","piggy bank","wallet","bank vault","briefcase","necktie","cufflinks","wristwatch","sunglasses","durag","bandana","puffer jacket","raincoat","flip flops","timberlands","belt buckle","thunderstorm","volcano","glacier","tornado","avalanche","desert","swamp","coral reef","waterfall","eclipse","comet","satellite","telescope","rocket","astronaut","submarine","anchor","shipwreck","treasure chest","castle","drawbridge","dragon","throne","museum","statue","graffiti wall","subway tunnel","rooftop","fire escape","parking garage","gas station","car wash","speed bump","red light","ambulance","ice cream truck","tow truck","motorcycle","scooter","rearview mirror","dashboard","steering wheel","spare tire","jumper cables","airport","luggage","boarding pass","hotel key","elevator","escalator","revolving door","security camera","barcode","cash register","shopping cart","coupon","price tag","mannequin","barber chair","clippers","cologne","band-aid","x-ray","locker","hall pass","report card","cafeteria tray","fire drill","permission slip","school bus","detention slip","lunchbox","crayons","glue stick","fidget spinner","snow globe","lava lamp","disco ball","hourglass","sundial","magnifying glass","fishing rod","tackle box","campfire","tent","sleeping bag","canoe","paddle","surfboard","sandcastle","seashell","jellyfish","octopus","shark","flamingo","peacock","gorilla","cheetah","porcupine","scorpion","tarantula","pigeon","raccoon","alley cat","goldfish","hamster","parrot","beehive","spiderweb","scarecrow","pumpkin","snowman","icicle","fog machine","smoke alarm","doorbell","welcome mat","porch light","garden hose","lawnmower","leaf blower","wheelbarrow","toolbox","wrench","screwdriver","duct tape","measuring tape","paint bucket","bubble wrap","cardboard box","pizza box","takeout menu","chopsticks","fortune cookie","hot sauce","waffle iron","popcorn","cotton candy","gumball machine","jukebox","arcade cabinet","joystick","controller","headset","loading screen","save file","glitch","pixel","emoji","group chat","voicemail","screenshot","password","notification","battery icon","airplane mode","dial tone","pay phone","pager","flip phone","boombox","walkman","vinyl","mixtape","turntable","speaker cabinet","fog light","neon sign","billboard","street sign","manhole","fire hydrant","bodega cat","corner store","laundry basket","ironing board","sewing machine","mothball","attic","basement","staircase","chimney","doormat","curtain","blinds","ceiling fan","radiator","air fryer","dishwasher","sponge","mop","broom","dustpan","trash can","recycling bin"];
+const TOPICS=["first car","Monday morning","football practice","city at night","mom's cooking","winning ugly","rainy day","phone on 1%","the GOAT debate","pressure","summer heat","loyalty","comeback","first job","snow day","the gym at 5am","road trip","payday","late nights","a broken promise","your hometown","the last day of school","a group project gone wrong","teaching a kid something","fourth and one","halftime speech","a fake friend","your biggest flex","your worst haircut","jury duty","a power outage","a blind date","Thanksgiving dinner","a flat tire on the highway","running late","the DMV line","a heist movie","time travel","a zombie outbreak","being invisible for a day","winning the lottery","a haunted house","a superhero origin","alien invasion","a cooking show","a courtroom drama","a car chase","the Olympics","a boxing match","a chess game","a job interview","a breakup text","a wedding toast","a funeral for your old self","your future kids","your grandparents","a childhood fear","the first time you got paid","a lesson you learned the hard way","an argument you lost","a goal you gave up on","a goal you finally hit","the dentist","airport security","a hospital waiting room","a barbershop debate","the group chat","social media","going viral","getting ratioed","a ghost in the studio","writer's block","a beat that won't load","the album you're making","a stadium show","an empty venue","your first fan","a hater turned fan","a mentor","a rival","a twin brother","a robot best friend","a talking cat","a dragon in the city","a lost wallet","finding a hundred bucks","a broken elevator","a snowstorm","a heatwave","a hurricane","a fishing trip","camping in the woods","a fancy restaurant","fast food at 2am","a vending machine that eats your money","a parking ticket","a speeding ticket","a lie detector test","a game show","a reality show","a talent show","the spelling bee","detention","a fire drill","picture day","the bus ride home","a sleepover","a scary movie","the last slice of pizza","a cold shower","a power nap","sleep paralysis","a nightmare","a dream you keep having","deja vu","a full moon","the end of the world","the first day of spring","New Year's Eve","a countdown","a stopwatch","overtime","a buzzer beater","a missed field goal","a pick six","the locker room","film study","a recruiting visit","a scholarship","graduation","moving out","your first apartment","rent day","a landlord","a roommate","a road rage moment","a traffic jam","a GPS that's wrong","getting lost","a map with no roads"];
+const HALVES=["I came up from the bottom with","They said I'd never make it, now","Clock keep ticking and","Late night in the studio,","Every time I touch the mic","Started with a notebook and","Got my mind on the money but","Pull up to the cypher like","They don't really want it with","I don't need a spotlight 'cause","Woke up feeling like","Look me in my eyes and","Ain't nobody hand me nothing,","Turn the beat up, watch me","If you ever doubted me,","Running through the city with","I been on the grind since","All this pressure made me","Couldn't stop me if you tried,","Every loss turned into","My teacher used to tell me","Coach pulled me to the side and said","If the walls could talk they'd say","I was nine years old when","Nobody saw the nights I","The hardest part about it is","I don't trust a man who","My shadow got a shadow 'cause","You can keep the spotlight, I'll take","I put my heart on paper and","Mama never told me that","Funny how the ones who","I'm allergic to the fake, I","Look at what the silence did,","If I fold, I'm folding like","Half the room was laughing till","Rain on the window and","I could've been a statistic but","Write it in the sky so","The game is like a chessboard,","My mind is like a basement,","I'm the type to","Every scar is just a","They want the recipe but","If time is money then","Before the fame I was","I told the mirror","The city never sleeps so","I don't chase, I","Real recognize real, so","The beat drop and I","Put me in the fourth quarter,","Tell the critics","I been underrated like","Give me one bar and I'll","Never let 'em see you","Lightning in a bottle,","I was born in winter so","Pressure busts pipes but","I'm not a rapper, I'm a","They clipped my wings so I","If I had a dollar for","Too many cooks and","Ain't no elevator, I","I'm a whole storm, they're just","My pen got a passport 'cause","Gold don't rust but","When the lights cut out I","They built a wall, I","I don't need applause, I need","The past is a ghost,","Rewind the tape and","My last mistake taught me","Picture this:","Some people talk, I","The crown is heavy but","Even on my worst day","I'm patient like","The difference between us is","Don't call it luck,"];
+const ANCHORS=[["fight","cold","flow","game","street","mind","real","grind","dream","town","heat","fame","time","crown","cash","night","zone","gold","way","sky","pain","ride","lose","deep","shine"],
+ ["ghost","bridge","mask","smoke","storm","trust","chance","crash","speed","glass","scar","match","rock","drip","clock","lane","tide","sharp","lungs","pulse","brick","shift","snake","truth","throne"],
+ ["pressure","motion","fashion","mission","pocket","rocket","bottle","hustle","struggle","jungle","thunder","million","danger","glory","story","patience","promise","mirror","silence","visions","winter","coffin","venom","system","rhythm"]];
+const STORY={who:["a retired boxer|boxer","a mail carrier|mail","a high school janitor|janitor","a nervous rookie|rookie","a street magician|magician","a crooked landlord|landlord","a night shift nurse|nurse","an old barber|barber","a kid with a secret|secret","a getaway driver|driver","a famous chef|chef","a lonely astronaut|astronaut","a substitute teacher|teacher","a struggling DJ|deejay","a bodega owner|bodega"],
+ where:["a closed-down mall|mall","a train station at midnight|train","a rooftop party|rooftop","a hospital parking lot|parking","a frozen lake|lake","a laundromat|laundromat","a casino|casino","a high school gym|gym","a motel room|motel","a recording studio|studio","a cornfield|corn","a courthouse|court","a gas station in the desert|desert"],
+ problem:["the power goes out|power","someone steals the money|stole","a storm traps everyone inside|storm","an old enemy shows up|enemy","the car won't start|car","a phone call changes everything|phone","the police knock|knock","someone gets hurt|hurt","the plan falls apart|plan","the wrong person finds the letter|letter"],
+ twist:["it was all a dream|dream","the hero was the villain|villain","they were twins all along|twin","it happened twenty years ago|years","the money was fake|fake","the narrator is the ghost|ghost","the enemy saves them|saves","it was a setup|setup","nobody remembers it the next day|remember"]};
+const FILLERS=new Set(["uh","um","umm","yeah","yea","yuh","ayy","ay","yo","okay","ok","like","huh","bro","man","ya","yah","woah","skrt","aye"]);
+const CUES=[["HALF-TIME","half"],["DOUBLE-TIME","double"],["TRIPLET FLOW","any"],["OFF THE BEAT","any"],["PAUSE A BAR, THEN GO","pause"],["STACCATO — CHOP IT","any"],["DOUBLE-TIME","double"],["HALF-TIME","half"],["SING-SONG MELODY","any"],["DOUBLE-TIME","double"]];
+const TIER={bars:[4,4,3,2,2,1],wpm:[45,55,65,75,85,95],hit:[.4,.5,.6,.7,.8,.85],chain:[3,4,5,6,8,10],fill:[6,4,3,2,1.5,1],rot:[0,0,8,8,4,4],bomb:[2,2,3,3,3,4]};
+const DIFFS=["Rookie","Pro","Elite"];
 const DRILLS={
- flow:{name:"No stop",desc:"Rap the whole clock without stopping. Trash bars are fine, dead air isn't. Lean on filler lines when your brain stalls.",hit:"prompts hit"},
- object:{name:"Room scan",desc:"A new object pops up every 4 bars. Work it into your next line, then keep going until the next one lands.",hit:"objects hit"},
- chain:{name:"Rhyme chain",desc:"Stay on one sound. Say as many words as you can that rhyme with the anchor word, wrapped in real bars.",hit:"chain rhymes"},
- cards:{name:"Topic flip",desc:"The topic flips every 4 bars. Switch subjects mid-flow without stopping.",hit:"topics hit"},
- blank:{name:"Finish the bar",desc:"Say the half bar on screen, then finish it your way. A new one shows every 4 bars.",hit:"bars finished"},
- mix:{name:"Final cypher",desc:"Everything at once: objects, topics and half bars rotate every 4 bars. Show what 30 days built.",hit:"prompts hit"}
+ flow:{name:"No stop",desc:"Rap the whole clock without stopping. A new topic drops every few bars. Dead air kills your flow streak.",hit:"topics hit"},
+ object:{name:"Room scan",desc:"A new object drops every few bars, never one you've had lately. Work it into your next line before the next one lands.",hit:"objects hit"},
+ chain:{name:"Rhyme chain",desc:"Stack as many different words as you can that rhyme with the anchor. On higher levels the anchor switches mid-run, and the hardest anchors need two-syllable rhymes.",hit:"chain rhymes"},
+ cards:{name:"Topic flip",desc:"The topic flips every few bars. Switch subjects mid-flow without stopping, and actually say the topic.",hit:"topics hit"},
+ blank:{name:"Finish the bar",desc:"Say the half bar on screen, then finish it your way and keep going. Each one counts once you get 6+ words out before the next.",hit:"bars finished"},
+ bomb:{name:"Word bomb",desc:"Two to four words drop at once. Use every one of them before the next drop.",hit:"words hit"},
+ nofill:{name:"Clean bars",desc:"Topics flip, and filler words count against you: yeah, uh, um, ayy, yo, like, okay, bro, man. Every bar has to say something.",hit:"topics hit"},
+ switch:{name:"Flow switch",desc:"Cues change your flow: half-time, double-time, triplets, pauses. The app checks that your word speed actually changes.",hit:"switches hit"},
+ story:{name:"Story mode",desc:"Build one story on the fly: a character, a place, a problem, then a twist. Name each one and keep the plot moving.",hit:"story beats hit"},
+ mix:{name:"Final cypher",desc:"Objects, topics, half bars, word bombs and callbacks to words from earlier in the run, all at once.",hit:"prompts hit"}
 };
 const PENS=[
- {n:"Concept first",d:"Fill in the one-sentence concept for a new song, then write bars that say it.",b:4},
- {n:"Rhyme bank",d:"Build a rhyme bank for one key word, then write bars using the best words from it.",b:8},
- {n:"Real life",d:"Write about something that actually happened today: a student, practice, the drive home.",b:8},
- {n:"Hook",d:"Write a hook. Keep it simple enough to repeat after one listen.",b:4},
- {n:"Rewrite",d:"Find the red bars in your rhyme map and rewrite them, then add new bars.",b:4},
- {n:"Study a verse",d:"In Study, type out 8+ bars from a rapper you like and read the map. Then write bars that copy the pattern.",b:4,study:8},
- {n:"Multis",d:"Write bars where the last two syllables rhyme (night track / tight wrap).",b:8}
+ {n:"Concept first",d:"Fill in the one-sentence concept, then write bars that prove it.",b:8,need:["concept"]},
+ {n:"Real life",d:"Bars about something that actually happened this week. Names, places, details, no generic lines. Work in today's words.",b:8,need:["use"]},
+ {n:"Hook",d:"Write a hook someone could sing back after one listen. Same rhythm every line.",b:4,need:["tight"]},
+ {n:"Multis",d:"Make your rhymes two syllables or more (night track / tight wrap).",b:8,need:["multis"]},
+ {n:"Third person",d:"Tell it about someone else. No I, me or my.",b:8,need:["noI"]},
+ {n:"Double up",d:"Internal rhymes: rhymes inside the bar, not just at the end.",b:8,need:["internal"]},
+ {n:"Study a verse",d:"In Study, type 8+ bars from a rapper you like and read the map. Then write bars that copy the pattern.",b:8,study:8,need:["endRhyme"]},
+ {n:"Storyteller",d:"A full story: setup, problem, twist. Work in today's words and don't repeat an end word.",b:12,need:["use","noRepeat"]},
+ {n:"No money talk",d:"Flex without money words: no money, cash, bands, racks, bag, paper, rich, guap, bread.",b:8,need:["noMoney"]},
+ {n:"One sound",d:"Ride one rhyme sound for the whole section.",b:8,need:["oneSound"]},
+ {n:"Clean bars",d:"No filler words and no repeated end words.",b:8,need:["noFill","noRepeat"]},
+ {n:"Rewrite",d:"Rewrite your weakest bars until the map shows them tight and rhymed.",b:8,need:["tight","endRhyme"]},
+ {n:"Punchlines",d:"Every 4th bar is a punchline: set it up for 3 bars, land it on the 4th.",b:12,need:["endRhyme"]},
+ {n:"Mirror flow",d:"Every bar about the same length, so the syllable counts barely move.",b:8,need:["tight"]}
 ];
-const ORDER=["flow","object","chain","cards","blank","chain","object"];
+const WEEKS=[["flow","object","chain","cards","blank","bomb","nofill"],["switch","object","chain","story","bomb","cards","blank"],["story","bomb","switch","nofill","chain","mix","object"],["mix","bomb","switch","story","nofill","chain","mix"]];
 const LEN=[60,90,120,150],MULT=[1,1.5,2,2];
-const PLAN=Array.from({length:30},(_,i)=>{const w=Math.min(3,Math.floor(i/7));const type=i<28?ORDER[i%7]:(i===28?"flow":"mix");
- let pen=Object.assign({},PENS[i%7]);pen.b=Math.round(pen.b*MULT[w]);
- if(i===28)pen={n:"Full verse",d:"Write a complete 16-bar verse in one song.",b:16};
- if(i===29)pen={n:"Finish the song",d:"Hook plus verse: get one song to 24 bars or more.",b:24};
- return{day:i+1,week:w+1,type,secs:i>=28?180:LEN[w],anchor:ANCHORS[i%ANCHORS.length],seed:i*7+3,pen}});
+const PLAN=Array.from({length:30},(_,i)=>{const w=Math.min(3,Math.floor(i/7));const type=i<28?WEEKS[w][i%7]:(i===28?"flow":"mix");
+ let pen=Object.assign({},PENS[i%PENS.length]);pen.b=Math.round(pen.b*MULT[w]);
+ if(i===28)pen={n:"Full verse",d:"A complete 16-bar verse in one song.",b:16,need:["endRhyme","internal"]};
+ if(i===29)pen={n:"Finish the song",d:"Hook plus verse: get one song to 24 bars or more.",b:24,need:["endRhyme","multis","tight"]};
+ return{day:i+1,week:w+1,type,secs:i>=28?180:LEN[w],pen}});
 const LEVELS=["Open mic","Cypher rookie","Block favorite","Battle ready","Headliner","Hall of famer","GOAT"];
 const BADGES=[
  ["first","First rep","Finish any session",s=>s.sessions>=1],
@@ -497,8 +525,7 @@ const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Str
 const today=()=>dkey(new Date());
 const uidg=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const minWords=p=>Math.round(p.secs/60*45);
-const BLANK=()=>({v:2,xp:0,done:{},pen:{},dates:[],best:0,bestStreak:0,sessions:0,totals:{words:0,rhymes:0},hist:[],songs:[],lines:[],barLog:{},barTotal:0,claimed:{},badges:{},study:"",curSong:null,passDays:[]});
+const BLANK=()=>({v:3,diff:1,blvl:{},bfail:{},recent:[],xp:0,done:{},pen:{},dates:[],best:0,bestStreak:0,sessions:0,totals:{words:0,rhymes:0},hist:[],songs:[],lines:[],barLog:{},barTotal:0,claimed:{},badges:{},study:"",curSong:null,passDays:[]});
 let S=BLANK();
 try{const l=JSON.parse(localStorage.getItem("fgym")||"null");if(l&&typeof l.xp==="number")S=Object.assign(BLANK(),l)}catch(e){}
 function save(){try{localStorage.setItem("fgym",JSON.stringify(S))}catch(e){toast("Couldn't save — storage is full or blocked")}}
@@ -550,7 +577,51 @@ function route(){const h=(location.hash||"#booth").slice(1);const tab=["booth","
 addEventListener("hashchange",route);
 
 /* ---------- booth: drill ---------- */
-function renderDrill(){const p=PLAN[sel-1],D=DRILLS[p.type];$("dTag").textContent="Day "+p.day+" · Week "+p.week+(S.done[p.day]?" · done, replay for XP":"");$("dName").textContent=D.name;$("dDesc").textContent=D.desc;let g="Goal: rap the full "+fmt(p.secs)+" and say at least "+minWords(p)+" words.";if(p.type==="chain")g+=" Anchor word: "+p.anchor.toUpperCase()+".";$("dGoal").textContent=g;$("prompt").className="prompt";$("prompt").textContent=p.type==="chain"?p.anchor.toUpperCase():"Ready";$("clock").textContent=fmt(p.secs);$("lHitsL").textContent=D.hit;$("arc").style.strokeDashoffset=289}
+/* ---------- booth difficulty ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stemW=w=>{w=clean(w);if(w.length>4)w=w.replace(/(ing|es|s|ed)$/,"");return w};
+const keyOf=ph=>{const ws=String(ph).toLowerCase().split(/[^a-z'-]+/).map(clean).filter(w=>w.length>=3&&!STOP.has(w));return stemW(ws.sort((a,b)=>b.length-a.length)[0]||clean(ph))};
+function mk(w){w=clean(w);const m=w.match(/[aeiouy]+/g);if(!m||m.length<2)return"";const tail=(w.match(/[aeiouy]+([^aeiouy]*)$/)||["",""])[1];return m[m.length-2]+"-"+m[m.length-1]+"-"+tail}
+function rhymeA(w,an){if(syl(an)>=2){const a=mk(an);return!!a&&mk(w)===a}return rhymes(w,an)}
+function lvlOf(type){S.blvl=S.blvl||{};const base=(S.diff??1)*2;const v=S.blvl[type];return Math.max(0,Math.min(5,v==null?base:v))}
+function goalsFor(p,L){const secs=p.secs+(L>=4?30:0),m=secs/60;return{secs,words:Math.round(m*TIER.wpm[L]),hit:TIER.hit[L],chain:Math.round(m*TIER.chain[L]),fill:Math.floor(m*TIER.fill[L]),bars:p.type==="flow"?TIER.bars[L]*2:TIER.bars[L]}}
+function fresh(pool,n,tag){const rec=new Set(S.recent||[]);let a=shuffle(pool.filter(x=>!rec.has(tag+x)));if(a.length<n)a=a.concat(shuffle(pool.filter(x=>rec.has(tag+x))));while(a.length<n)a=a.concat(shuffle(pool));return a.slice(0,n)}
+function promptList(p,L,G){const bpm=getBpm(),iv=G.bars*4*60/bpm,n=Math.ceil(G.secs/iv)+2,M=(w,tag)=>({kind:"match",t:w,m:[keyOf(w)],tag:tag+w});
+ const t=p.type;
+ if(t==="object")return fresh(OBJECTS,n,"o:").map(w=>M(w,"o:"));
+ if(t==="cards"||t==="nofill"||t==="flow")return fresh(TOPICS,n,"t:").map(w=>M(w,"t:"));
+ if(t==="blank")return fresh(HALVES,n,"h:").map(w=>({kind:"blank",t:w+" …",small:1,tag:"h:"+w}));
+ if(t==="bomb"){const k=TIER.bomb[L],ws=fresh(OBJECTS.concat(TOPICS),n*k,"b:");return Array.from({length:n},(_,i)=>{const g=ws.slice(i*k,i*k+k);return{kind:"match",t:g.join("\n"),small:1,m:g.map(keyOf),tag:"b:"+g[0]}})}
+ if(t==="switch"){const tops=fresh(TOPICS,n,"t:");let cues=[];while(cues.length<n)cues=cues.concat(shuffle(CUES));return tops.map((tp,i)=>({kind:"switch",cue:cues[i][1],t:cues[i][0]+"\n"+tp,small:1,tag:"t:"+tp}))}
+ if(t==="story"){const parts=[["CHARACTER","who"],["PLACE","where"],["PROBLEM","problem"],["TWIST","twist"]],out=[],pools={};for(const [,k] of parts)pools[k]=shuffle(STORY[k]);
+  for(let i=0;i<n;i++){const [lab,k]=parts[i<4?i:1+((i-4)%3)];const it=pools[k][Math.floor(i/4)%pools[k].length].split("|");out.push({kind:"match",t:lab+"\n"+it[0],small:1,m:[stemW(it[1])]})}return out}
+ if(t==="chain"){const tier=L<2?0:L<4?1:2,cnt=TIER.rot[L]?Math.ceil(G.secs/(TIER.rot[L]*4*60/bpm))+1:1;return fresh(ANCHORS[tier],cnt,"a:").map(w=>({kind:"anchor",t:w,tag:"a:"+w}))}
+ if(t==="mix"){const o=fresh(OBJECTS,n,"o:"),tp=fresh(TOPICS,n,"t:"),h=fresh(HALVES,n,"h:"),out=[],seen=[];
+  for(let i=0;i<n;i++){const r=i%5;let q;
+   if(r===0)q=M(o[i],"o:");else if(r===1)q=M(tp[i],"t:");else if(r===2)q={kind:"blank",t:h[i]+" …",small:1,tag:"h:"+h[i]};
+   else if(r===3){const g=[o[(i+7)%n],tp[(i+5)%n]];q={kind:"match",t:g.join("\n"),small:1,m:g.map(keyOf)}}
+   else{const back=seen.length>2?seen[Math.floor(Math.random()*(seen.length-1))]:o[(i+3)%n];q={kind:"match",t:"CALLBACK\n"+back,small:1,m:[keyOf(back)]}}
+   if(r===0||r===1)seen.push(q.t);out.push(q)}return out}
+ return[]}
+function wordCount(){return (run.finals+" "+run.partial).trim().split(/\s+/).filter(Boolean).length}
+function showPrompt(q){$("prompt").className="prompt"+(q.small?" small":"");$("prompt").textContent=q.small?q.t:q.t.toUpperCase()}
+function evalRun(a,final){const r=run,p=r.p,n=a.cl.length,el=Math.min(p.secs,(performance.now()-r.t0)/1000),stems=a.cl.map(stemW),hw=new Set();let hits=0,total=0;
+ const said=(k,from)=>{for(let i=Math.max(0,from);i<n;i++){const s=stems[i];if(s&&(s===k||(k.length>=5&&s.length>=5&&s.slice(0,5)===k.slice(0,5)))){hw.add(i);return true}}return false};
+ const rates=[];r.segs.forEach((sg,k)=>{const nx=r.segs[k+1],ew=nx?nx.wc:n,et=nx?nx.t:el,d=et-sg.t;if(d>1.5)rates.push((ew-sg.wc)/d)});
+ const med=rates.length?rates.slice().sort((x,y)=>x-y)[Math.floor(rates.length/2)]:0;
+ if(p.type!=="chain")for(let k=0;k<r.segs.length&&k<r.prompts.length;k++){const q=r.prompts[k],sg=r.segs[k],nx=r.segs[k+1],cur=!nx,ew=nx?nx.wc:n,dur=(nx?nx.t:el)-sg.t,ripe=!cur||(final&&dur>=r.ivSec*.5);
+  if(q.kind==="match"){for(const key of q.m){const ok=said(key,sg.wc-1);if(ok)hits++;if(ok||ripe)total++}}
+  else if(q.kind==="blank"){const ok=ew-sg.wc>=6;if(ok)hits++;if(ok||ripe)total++}
+  else if(q.kind==="switch"&&(ripe)){const w=ew-sg.wc,rate=dur>0?w/dur:0;const ok=q.cue==="double"?(med>0&&rate>=med*1.3&&w>=4):q.cue==="half"?(w>=2&&med>0&&rate<=med*.85):q.cue==="pause"?w>=2:w>=4;if(ok)hits++;total++}}
+ const chainW=new Set();if(p.type==="chain")for(let i=0;i<n;i++){const w=a.cl[i];if(w.length<2||STOP.has(w))continue;for(let k=0;k<r.segs.length;k++){if(i<r.segs[k].wc-1)continue;const an=r.prompts[k].t;if(w!==clean(an)&&rhymeA(w,an)){chainW.add(w);hw.add(i);break}}}
+ const fillers=a.cl.filter(w=>FILLERS.has(w)).length;
+ return{hits,total,chain:chainW.size,fillers,hw}}
+function renderDiff(){const L=lvlOf(PLAN[sel-1].type);$("diffRow").innerHTML=DIFFS.map((d,i)=>`<button type="button" class="sm" data-diff="${i}" aria-pressed="${(S.diff??1)===i}">${d}</button>`).join("")+`<span class="note">Level ${L+1}/6 · adjusts itself as you go</span>`}
+$("diffRow").addEventListener("click",e=>{const b=e.target.closest("[data-diff]");if(!b||run)return;S.diff=+b.dataset.diff;S.blvl={};S.bfail={};save();renderDrill();toast(DIFFS[S.diff]+" mode: every drill resets to its "+DIFFS[S.diff].toLowerCase()+" level")});
+function renderDrill(){const p=PLAN[sel-1],D=DRILLS[p.type],L=lvlOf(p.type),G=goalsFor(p,L);$("dTag").textContent="Day "+p.day+" · Week "+p.week+(S.done[p.day]?" · done, replay for XP":"");$("dName").textContent=D.name;$("dDesc").textContent=D.desc;
+ const parts=["full "+fmt(G.secs),G.words+"+ words"];if(p.type==="chain")parts.push(G.chain+"+ chain rhymes"+(TIER.rot[L]?", anchor switches every "+TIER.rot[L]+" bars":""));else parts.push("hit "+Math.round(G.hit*100)+"% of "+D.hit.replace(" hit","").replace("finished","").trim());if(p.type==="nofill")parts.push("max "+G.fill+" filler words");
+ $("dGoal").textContent="To pass: "+parts.join(" · ")+(p.type!=="chain"?" · new prompt every "+G.bars+" bar"+(G.bars>1?"s":""):"");
+ $("prompt").className="prompt";$("prompt").textContent="Ready";$("clock").textContent=fmt(G.secs);$("lHitsL").textContent=p.type==="nofill"?"fillers":D.hit;$("arc").style.strokeDashoffset=289;renderDiff()}
 
 /* ---------- beat engine ----------
    Each style: kick/snare steps per 16-step bar, hat mode, 808 settings,
@@ -574,7 +645,7 @@ const SCALE=[0,2,3,5,7,8,10];const ROOT=45;// A2
 const midi=n=>440*Math.pow(2,(n-69)/12);
 const deg=(d,o=0)=>ROOT+12*o+SCALE[((d%7)+7)%7]+12*Math.floor(d/7);
 let ac=null,master=null,comp=null,beatT=null,step=0,nextT=0,last808=null;
-function ensureAc(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master=ac.createGain();master.connect(comp).connect(ac.destination);ac.onstatechange=()=>{if(ac.state!=="running"&&(run||beatActive()))setTimeout(()=>ac.resume().catch(()=>{}),150)}}ac.resume();master.gain.value=+$("vol").value}
+function ensureAc(){unlockAudio();if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master=ac.createGain();master.connect(comp).connect(ac.destination);ac.onstatechange=()=>{if(ac.state!=="running"&&(run||beatActive()))setTimeout(()=>ac.resume().catch(()=>{}),150)}}ac.resume();master.gain.value=+$("vol").value}
 const curves={};function curve(a){if(curves[a])return curves[a];const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*(1+a*4))/Math.tanh(1+a*4)}return curves[a]=c}
 let nbuf=null;function noiseBuf(){if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nbuf}
 function noise(t,dur,type,f,gain,q){const s=ac.createBufferSource();s.buffer=noiseBuf();const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
@@ -619,6 +690,7 @@ const beatActive=()=>!!(beatT||fileSrc||ytOn);
 $("style").innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join("");
 $("bpmChips").innerHTML=[104,114,120,140,150].map(b=>`<button type="button" class="sm" data-bpm="${b}">${b}</button>`).join("");
 function markBpm(){const v=getBpm();document.querySelectorAll("[data-bpm]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.bpm===v));document.querySelectorAll("[data-bpm]").forEach(b=>{b.style.background=+b.dataset.bpm===v?"var(--ink)":"";b.style.color=+b.dataset.bpm===v?"var(--bg)":""})}
+let unlockedA=false;function unlockAudio(){try{if(!run&&navigator.audioSession&&navigator.audioSession.type!=="play-and-record")navigator.audioSession.type="playback"}catch(e){}if(unlockedA)return;unlockedA=true;try{const a=document.createElement("audio");a.setAttribute("playsinline","");a.src="data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";a.play().catch(()=>{})}catch(e){}}
 function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
 function micPrefs(){try{localStorage.setItem("fgymMic",JSON.stringify({live:$("liveOn").checked,rec:$("recOn").checked}))}catch(e){}}
 function micHint(){const live=$("liveOn").checked,rec=$("recOn").checked;$("micnote").textContent=!live&&!rec?"Mic off: the beat stays full volume. You'll check in at the end (honor mode).":IOS?"On iPhone, the beat gets quieter while the mic is on. Turn off Live scoring and Record take to keep it full volume.":"Use headphones so the mic hears you, not the beat."}
@@ -732,35 +804,32 @@ $("takes").addEventListener("click",async e=>{const b=e.target.closest("[data-de
 
 /* ---------- session ---------- */
 let run=null;
-function promptList(p){const r=(a,n)=>Array.from({length:n},(_,i)=>a[(p.seed+i*5)%a.length]);if(p.type==="object")return r(OBJECTS,30).map(w=>({t:w,match:w}));if(p.type==="cards")return r(TOPICS,30).map(w=>({t:w,match:w}));if(p.type==="blank")return r(HALVES,30).map(w=>({t:w+" …",small:1,match:null}));if(p.type==="mix"){const o=r(OBJECTS,12),tp=r(TOPICS,12),h=r(HALVES,12),out=[];for(let i=0;i<12;i++)out.push({t:o[i],match:o[i]},{t:tp[i],match:tp[i]},{t:h[i]+" …",small:1,match:null});return out}return[]}
-const interval=()=>16*60/getBpm();
-$("go").addEventListener("click",()=>{if(run){finish(false);return}
+
+$("go").addEventListener("click",()=>{if(run&&!run.ended){finish(false);return}run=null;
  if(previewing){beatStop();previewing=false;$("preview").textContent="Preview beat"}
  plStop();
  const p=PLAN[sel-1];
- run={p,t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p),pi:-1,nextP:0,hits:new Set(),manual:!(SR||dictNS)||!$("liveOn").checked,ended:false};
+ const L=lvlOf(p.type),G=goalsFor(p,L);S.recent=S.recent||[];
+ run={p:Object.assign({},p,{secs:G.secs}),L,G,segs:[],ivSec:G.bars*4*60/getBpm(),t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p,L,G),pi:-1,nextP:0,hits:new Set(),manual:!(SR||dictNS)||!$("liveOn").checked,ended:false};
  setSession(run.manual&&!$("recOn").checked?"playback":"play-and-record");
  if(!run.manual&&!recStart())run.manual=true;
  beatStart();takeMaybe();
- $("result").hidden=true;$("go").textContent="Stop";$("go").classList.add("stop");$("onair").classList.add("live");$("onairT").textContent=run.manual?"Live · no mic":"On air";
+ $("result").hidden=true;["lWords","lRhymes"].forEach(id=>$(id).textContent="0");$("lHits").textContent=p.type==="chain"?"0/"+run.G.chain:p.type==="nofill"?"0":"0/0";$("lFlow").textContent="0s";$("go").textContent="Stop";$("go").classList.add("stop");$("onair").classList.add("live");$("onairT").textContent=run.manual?"Live · no mic":"On air";
  $("tx").innerHTML=run.manual?'<p class="empty">Honor mode: rap out loud anyway. You\'ll check in at the end.</p>':'<p class="empty">Listening…</p>';
  tick.raf=requestAnimationFrame(tick)});
 function tick(){if(!run||run.ended)return;const now=performance.now(),el=(now-run.t0)/1000,p=run.p,left=p.secs-el;
  $("clock").textContent=fmt(left);$("arc").style.strokeDashoffset=289*(1-Math.min(1,el/p.secs));
- if(run.prompts.length&&el>=run.nextP){run.pi++;const q=run.prompts[run.pi%run.prompts.length];$("prompt").className="prompt"+(q.small?" small":"");$("prompt").textContent=q.small?q.t:q.t.toUpperCase();run.nextP=el+interval()}
+ if(run.prompts.length&&el>=run.nextP&&run.pi<run.prompts.length-1){run.pi++;const q=run.prompts[run.pi];run.segs.push({wc:wordCount(),t:el});showPrompt(q);if(q.tag){S.recent.push(q.tag);if(S.recent.length>400)S.recent=S.recent.slice(-400)}run.ivSec=(p.type==="chain"?(TIER.rot[run.L]||9999):run.G.bars)*4*60/getBpm();run.nextP=el+run.ivSec}
  if(!run.manual){if((now-run.last)/1000>3)run.flowStart=null;else if(run.flowStart!=null)run.bestFlow=Math.max(run.bestFlow,(now-run.flowStart)/1000);$("lFlow").textContent=Math.floor(run.flowStart!=null?(now-run.flowStart)/1000:0)+"s"}else $("lFlow").textContent=Math.floor(el)+"s";
  if(left<=0){finish(true);return}tick.raf=requestAnimationFrame(tick)}
 function heard(){const now=performance.now();if(run.flowStart==null||(now-run.last)/1000>3)run.flowStart=now;run.last=now}
-function analyze(text){const p=run.p,words=text.split(/\s+/).filter(Boolean),cl=words.map(clean),rh=new Set(),chain=new Set();
- cl.forEach((w,i)=>{if(w.length<3||STOP.has(w))return;if(p.type==="chain"&&rhymes(w,p.anchor))chain.add(w);for(let j=Math.max(0,i-12);j<i;j++){const o=cl[j];if(o.length>=3&&!STOP.has(o)&&rhymes(w,o)){rh.add(i);rh.add(j)}}});
- const low=" "+cl.join(" ")+" ";run.prompts.slice(0,run.pi+1).forEach(q=>{if(q.match&&low.includes(" "+clean(q.match.split(" ")[0])))run.hits.add(q.match)});
- return{words,cl,rh,chain}}
-function hitCount(a){const t=run.p.type;if(t==="chain")return a.chain.size;if(t==="blank")return Math.max(0,run.pi);if(t==="flow")return 0;return run.hits.size+(t==="mix"?Math.floor((run.pi+1)/3):0)}
-function show(){const a=analyze((run.finals+" "+run.partial).trim());const nf=run.finals.trim().split(/\s+/).filter(Boolean).length;
- $("lWords").textContent=a.words.length;$("lRhymes").textContent=a.rh.size;$("lHits").textContent=hitCount(a);
- const hs=new Set([...run.hits].map(h=>clean(h.split(" ")[0])));
- $("tx").innerHTML=a.words.map((w,i)=>{const c=a.cl[i];let s=esc(w);if(hs.has(c)||a.chain.has(c))s='<mark class="hit">'+s+"</mark>";else if(a.rh.has(i))s="<mark>"+s+"</mark>";return i>=nf?'<span class="p">'+s+"</span>":s}).join(" ")||'<p class="empty">Listening…</p>';
- $("tx").scrollTop=$("tx").scrollHeight;return a}
+function analyze(text){const words=text.split(/\s+/).filter(Boolean),cl=words.map(clean),rh=new Set();
+ cl.forEach((w,i)=>{if(w.length<3||STOP.has(w))return;for(let j=Math.max(0,i-12);j<i;j++){const o=cl[j];if(o.length>=3&&!STOP.has(o)&&rhymes(w,o)){rh.add(i);rh.add(j)}}});
+ return{words,cl,rh}}
+function show(){const a=analyze((run.finals+" "+run.partial).trim());const ev=evalRun(a,false);const nf=run.finals.trim().split(/\s+/).filter(Boolean).length,t=run.p.type;
+ $("lWords").textContent=a.words.length;$("lRhymes").textContent=a.rh.size;$("lHits").textContent=t==="chain"?ev.chain+"/"+run.G.chain:t==="nofill"?ev.fillers:ev.hits+"/"+ev.total;
+ $("tx").innerHTML=a.words.map((w,i)=>{const c=a.cl[i];let s=esc(w);if(ev.hw.has(i))s='<mark class="hit">'+s+"</mark>";else if(t==="nofill"&&FILLERS.has(c))s='<mark class="bad">'+s+"</mark>";else if(a.rh.has(i))s="<mark>"+s+"</mark>";return i>=nf?'<span class="p">'+s+"</span>":s}).join(" ")||'<p class="empty">Listening…</p>';
+ $("tx").scrollTop=$("tx").scrollHeight;a.ev=ev;return a}
 async function finish(full){if(!run||run.ended)return;run.ended=true;setTimeout(()=>setSession("playback"),1500);cancelAnimationFrame(tick.raf);beatStop();
  $("go").textContent="Start session";$("go").classList.remove("stop");$("onair").classList.remove("live");$("onairT").textContent="Off air";
  const r=run,p=r.p,el=Math.min(p.secs,(performance.now()-r.t0)/1000);
@@ -771,34 +840,72 @@ async function finish(full){if(!run||run.ended)return;run.ended=true;setTimeout(
   $("hYes").onclick=()=>award(r,{full,el,words:0,rhymes:0,hits:0,flow:Math.round(el),honor:true},"");$("hNo").onclick=()=>award(r,{full:false,el,words:0,rhymes:0,hits:0,flow:0,honor:true},"");tk.then(renderTakes);return}
  r.finals+=" "+r.partial;r.partial="";const a=show();
  takeStop({day:p.day,drill:DRILLS[p.type].name,words:a.words.length}).then(renderTakes);
- award(r,{full,el,words:a.words.length,rhymes:a.rh.size,hits:hitCount(a),flow:Math.round(r.bestFlow)},r.finals.trim())}
-function award(r,o,text){const p=r.p,passed=o.full&&(o.honor||o.words>=minWords(p));
- let xp=o.words+o.rhymes*5+o.hits*10+o.flow+(passed?50:0);if(o.honor)xp=passed?Math.round(40+o.el/2):Math.round(o.el/4);
+ const ev=evalRun(a,true);award(r,{full,el,words:a.words.length,rhymes:a.rh.size,hits:ev.hits,total:ev.total,chain:ev.chain,fillers:ev.fillers,flow:Math.round(r.bestFlow)},r.finals.trim())}
+function award(r,o,text){const p=r.p,G=r.G,L=r.L,D=DRILLS[p.type];const checks=[];
+ if(!o.honor){checks.push([o.full,"Full "+fmt(p.secs)+" on the mic"]);checks.push([o.words>=G.words,o.words+"/"+G.words+" words"]);
+  if(p.type==="chain")checks.push([o.chain>=G.chain,o.chain+"/"+G.chain+" chain rhymes"]);
+  else if(o.total>0)checks.push([o.hits/o.total>=G.hit,o.hits+"/"+o.total+" "+D.hit+" ("+Math.round(o.hits/o.total*100)+"%, need "+Math.round(G.hit*100)+"%)"]);
+  else if(r.prompts.length)checks.push([false,"No prompts hit"]);
+  if(p.type==="nofill")checks.push([o.fillers<=G.fill,o.fillers+" filler words (max "+G.fill+")"])}
+ const passed=o.honor?o.full:checks.every(c=>c[0]);
+ const crushed=!o.honor&&passed&&o.words>=G.words*1.25&&(p.type==="chain"?o.chain>=G.chain*1.3:(!o.total||o.hits/o.total>=Math.min(1,G.hit+.15)))&&(p.type!=="nofill"||o.fillers<=Math.floor(G.fill/2));
+ S.blvl=S.blvl||{};S.bfail=S.bfail||{};let lv="";
+ if(!o.honor&&o.full){if(crushed&&L<5){S.blvl[p.type]=L+1;lv=" That was too easy, so "+D.name+" is now level "+(L+2)+"/6."}else if(crushed){lv=" Maxed out at level 6."}
+  else if(!passed){S.bfail[p.type]=(S.bfail[p.type]||0)+1;if(S.bfail[p.type]>=3&&L>0){S.blvl[p.type]=L-1;S.bfail[p.type]=0;lv=" Eased "+D.name+" to level "+L+"/6 after 3 misses."}}
+  if(passed)S.bfail[p.type]=0}
+ let xp=o.words+o.rhymes*3+(o.hits||0)*8+(o.chain||0)*6+o.flow+(passed?50+L*15:0)-(p.type==="nofill"?(o.fillers||0)*5:0);if(o.honor)xp=passed?Math.round(40+o.el/2):Math.round(o.el/4);xp=Math.max(0,xp);
  S.sessions++;S.best=Math.max(S.best,o.flow);S.totals.words+=o.words;S.totals.rhymes+=o.rhymes;
  S.hist.push({d:today(),day:p.day,words:o.words,flow:o.flow,xp});if(S.hist.length>60)S.hist=S.hist.slice(-60);
  if(passed&&!S.passDays.includes(today())){S.passDays.push(today());if(S.passDays.length>60)S.passDays=S.passDays.slice(-60)}
  const prev=S.done[p.day];if(passed&&(!prev||xp>prev.xp))S.done[p.day]={xp,words:o.words,rhymes:o.rhymes,flow:o.flow,date:today()};
  addXp(xp,"booth");save();
- $("rTitle").textContent=passed?"Day "+p.day+" booth complete":o.full?"Almost — day "+p.day+" still open":"Stopped early";
- $("rMsg").textContent=passed?"+"+xp+" XP. Now knock out the pen task in the Pen tab.":o.full?"You went the distance but came in under "+minWords(p)+" words. Talk more, pause less. +"+xp+" XP":"Run the full clock to complete the day. +"+xp+" XP";
- $("rGrid").innerHTML=o.honor?`<div><b>${xp}</b><span>XP earned</span></div><div><b>${fmt(o.el)}</b><span>time on the mic</span></div>`:[[xp,"XP earned"],[o.words,"words"],[o.rhymes,"rhymes"],[o.hits,DRILLS[p.type].hit],[o.flow+"s","longest flow"]].map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("");
+ $("rTitle").textContent=passed?"Day "+p.day+" booth complete":o.full?"Not yet — day "+p.day+" still open":"Stopped early";
+ $("rMsg").textContent=(passed?"+"+xp+" XP. Now knock out the pen task.":o.full?"+"+xp+" XP. Fix the ✗ below and run it back.":"Run the full clock to complete the day. +"+xp+" XP")+lv;
+ $("rGrid").innerHTML=(o.honor?`<div><b>${xp}</b><span>XP earned</span></div><div><b>${fmt(o.el)}</b><span>time on the mic</span></div>`:[[xp,"XP earned"],[o.words,"words"],[o.rhymes,"rhymes"],[p.type==="chain"?o.chain:p.type==="nofill"?o.fillers:o.hits+"/"+o.total,p.type==="nofill"?"fillers":D.hit],[o.flow+"s","longest flow"]].map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join(""));
+ const chk=checks.length?`<ul class="rchk">${checks.map(c=>`<li>${c[0]?"✓":"✗"} ${esc(c[1])}</li>`).join("")}</ul>`:"";
  const ws=text.split(/\s+/).filter(Boolean),bars=[];for(let i=0;i<ws.length;i+=9)bars.push(ws.slice(i,i+9).join(" "));
- $("rLines").innerHTML=bars.length?'<p style="font-weight:700">Steal your best lines — tap to save to the line bank</p><div class="chips">'+bars.map((b,i)=>`<button type="button" class="chip" data-bar="${i}">${esc(b)}</button>`).join("")+"</div>":"";
+ $("rLines").innerHTML=chk+(bars.length?'<p style="font-weight:700">Steal your best lines — tap to save to the line bank</p><div class="chips">'+bars.map((b,i)=>`<button type="button" class="chip" data-bar="${i}">${esc(b)}</button>`).join("")+"</div>":"");
  $("rLines").onclick=e=>{const c=e.target.closest(".chip");if(!c||c.classList.contains("saved"))return;addLine(bars[+c.dataset.bar],"freestyle");c.classList.add("saved")};
  $("rBtns").innerHTML=(passed&&p.day<30?'<button type="button" id="rNext">Go to day '+(p.day+1)+"</button>":"")+'<button type="button" id="rAgain">Run it back</button><a class="btn" href="#pen" style="background:#fff;color:#b0201a">Open the pen</a>';
  $("result").hidden=false;
  const n=$("rNext");if(n)n.onclick=()=>{sel=p.day+1;$("result").hidden=true;renderDrill()};
  $("rAgain").onclick=()=>{$("result").hidden=true;renderDrill()};
- run=null;renderTop();$("result").scrollIntoView({behavior:"smooth",block:"nearest"})}
+ run=null;renderTop();renderDrill();$("result").scrollIntoView({behavior:"smooth",block:"nearest"})}
 
 /* ---------- pen ---------- */
 let penMode="write";
 function curSong(){let s=S.songs.find(x=>x.id===S.curSong);if(!s&&S.songs.length)s=S.songs[0];if(!s){s={id:uidg(),title:"Untitled song",concept:"",body:"[Verse 1]\n",at:Date.now()};S.songs.push(s);save()}S.curSong=s.id;return s}
 function barsToday(){return S.barLog[today()]||0}
 function logBars(){const t=totalBars();if(t>S.barTotal)S.barLog[today()]=barsToday()+(t-S.barTotal);S.barTotal=t;const keys=Object.keys(S.barLog).sort();if(keys.length>60)for(const k of keys.slice(0,keys.length-60))delete S.barLog[k]}
-function renderPenTask(){const d=nextPen(),p=PLAN[d-1],pen=p.pen,have=barsToday(),studyOk=!pen.study||countBars(S.study)>=pen.study,ready=have>=pen.b&&studyOk,done=S.pen[d];
- $("penTask").innerHTML=`<span style="font-weight:700;font-size:14px;opacity:.9">Pen · Day ${d}</span><h2 style="margin:2px 0 6px">${esc(pen.n)}</h2><p>${esc(pen.d)}</p><div class="meter"><i style="width:${Math.min(100,have/pen.b*100)}%"></i></div><p style="font-size:14px">${Math.min(have,pen.b)}/${pen.b} new bars today${pen.study?" · study lines "+Math.min(countBars(S.study),pen.study)+"/"+pen.study:""}</p>${done?"":`<button type="button" id="penDone" style="margin-top:10px" ${ready?"":"disabled"}>${ready?"Complete pen task":"Keep writing"}</button>`}`;
- const b=$("penDone");if(b)b.onclick=()=>{S.pen[d]=today();addXp(30+pen.b*5,"pen");save();renderTop();renderPenTask()}}
+function penStats(bars){const rows=bars.map(l=>{const ws=l.trim().split(/\s+/).filter(w=>clean(w));const cl=ws.map(clean);return{cl,end:cl[cl.length-1]||"",pen:cl.length>1?cl[cl.length-2]:"",sy:ws.reduce((n,w)=>n+syl(w),0)}}).filter(r=>r.end);
+ const groups=[];rows.forEach(r=>{let g=groups.findIndex(x=>x.some(e=>rhymes(e,r.end)||e===r.end));if(g<0){groups.push([r.end]);g=groups.length-1}else groups[g].push(r.end);r.g=g});
+ const n=rows.length,rhymed=rows.filter(r=>groups[r.g].length>1).length;let multis=0;
+ for(let i=0;i<n;i++)for(let j=Math.max(0,i-3);j<i;j++){const a=rows[i],b=rows[j];if(a.g===b.g&&a.end!==b.end&&((mk(a.end)&&mk(a.end)===mk(b.end))||(a.pen&&b.pen&&a.pen!==b.pen&&!STOP.has(a.pen)&&!STOP.has(b.pen)&&rhymes(a.pen,b.pen)))){multis++;break}}
+ let internal=0;rows.forEach(r=>{const c=r.cl.slice(0,-1).filter(w=>w.length>=3&&!STOP.has(w));const seen=new Set();c.forEach((w,i)=>{if(rhymes(w,r.end)||c.some((o,j)=>j!==i&&o!==w&&rhymes(o,w)))seen.add(w)});internal+=seen.size});
+ const sys=rows.map(r=>r.sy).sort((a,b)=>a-b),med=sys.length?sys[Math.floor(sys.length/2)]:0;
+ const ends=rows.map(r=>r.end);
+ return{n,endPct:n?rhymed/n:0,multis,internal:n?internal/n:0,tight:n?rows.filter(r=>Math.abs(r.sy-med)<=3).length/n:0,rep:ends.length-new Set(ends).size,oneSound:n?groups.reduce((m,g)=>Math.max(m,g.length),0)/n:0,words:rows.flatMap(r=>r.cl)}}
+function penChecks(pen,d){const tier=S.diff??1,r=seedRand(today()+":pen:"+d);const extra=["internal","endRhyme","tight","noRepeat","multis"].filter(x=>!pen.need.includes(x));for(let i=extra.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}
+ const ids=[...pen.need,...extra.slice(0,tier)];const pool=OBJECTS.slice(),useW=[];for(let i=0;i<(tier>=2?4:3);i++)useW.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return{ids,useW}}
+const BAN={noI:["i","me","my","im","ive","mine","myself","id","ill"],noMoney:["money","cash","bands","racks","bag","bags","paper","rich","guap","bread","dough","dollars","checks"],noFill:[...FILLERS]};
+function penEval(pen,d){const {ids,useW}=penChecks(pen,d),t=S.diff??1,s=curSong();const bars=(s.body||"").split("\n").filter(l=>l.trim()&&!isSec(l));const K=Math.max(pen.b,Math.min(barsToday(),64));const st=penStats(bars.slice(-K));const ws=new Set(st.words.map(stemW));
+ const pct=x=>Math.round(x*100)+"%";
+ const C={concept:()=>[!!(s.concept||"").trim(),"Concept sentence filled in"],
+  use:()=>{const miss=useW.filter(w=>!st.words.some(x=>{const k=keyOf(w),sx=stemW(x);return sx===k||(k.length>=5&&sx.slice(0,5)===k.slice(0,5))}));return[!miss.length,"Use these words: "+useW.join(", ")+(miss.length?" ("+miss.length+" missing)":"")]},
+  tight:()=>{const need=[.7,.8,.9][t];return[st.tight>=need,pct(st.tight)+" of bars within 3 syllables of your usual length (need "+pct(need)+")"]},
+  multis:()=>{const need=[2,4,6][t];return[st.multis>=need,st.multis+"/"+need+" multi-syllable rhymes"]},
+  internal:()=>{const need=[.5,1,1.5][t];return[st.internal>=need,st.internal.toFixed(1)+" internal rhymes per bar (need "+need+")"]},
+  endRhyme:()=>{const need=[.6,.75,.9][t];return[st.endPct>=need,pct(st.endPct)+" of bars end-rhymed (need "+pct(need)+")"]},
+  noRepeat:()=>[st.n>0&&st.rep===0,st.rep?st.rep+" end word"+(st.rep>1?"s":"")+" repeated":"No repeated end words"],
+  oneSound:()=>{const need=[.5,.65,.8][t];return[st.oneSound>=need,pct(st.oneSound)+" of bars on one rhyme sound (need "+pct(need)+")"]},
+  noI:()=>{const hit=st.words.filter(w=>BAN.noI.includes(w));return[st.n>0&&!hit.length,hit.length?"Used I/me/my "+hit.length+"×":"No I, me or my"]},
+  noMoney:()=>{const hit=st.words.filter(w=>BAN.noMoney.includes(w));return[st.n>0&&!hit.length,hit.length?"Money words: "+[...new Set(hit)].join(", "):"No money words"]},
+  noFill:()=>{const hit=st.words.filter(w=>FILLERS.has(w));return[st.n>0&&!hit.length,hit.length?"Filler words: "+[...new Set(hit)].join(", "):"No filler words"]}};
+ return ids.map(id=>C[id]())}
+function renderPenTask(){const d=nextPen(),p=PLAN[d-1],pen=p.pen,have=barsToday(),studyOk=!pen.study||countBars(S.study)>=pen.study,checks=penEval(pen,d),done=S.pen[d];const ready=have>=pen.b&&studyOk&&checks.every(c=>c[0]);
+ $("penTask").innerHTML=`<span style="font-weight:700;font-size:14px;opacity:.9">Pen · Day ${d} · ${DIFFS[S.diff??1]}</span><h2 style="margin:2px 0 6px">${esc(pen.n)}</h2><p>${esc(pen.d)}</p><div class="meter"><i style="width:${Math.min(100,have/pen.b*100)}%"></i></div><p style="font-size:14px">${Math.min(have,pen.b)}/${pen.b} new bars today${pen.study?" · study lines "+Math.min(countBars(S.study),pen.study)+"/"+pen.study:""}</p>
+ <ul class="pchk">${checks.map(c=>`<li class="${c[0]?"ok":""}">${c[0]?"✓":"✗"} ${esc(c[1])}</li>`).join("")}</ul><p style="font-size:13px;opacity:.85">Checked on your last ${Math.max(pen.b,Math.min(have,64))} bars of the current song.</p>${done?"":`<button type="button" id="penDone" style="margin-top:10px" ${ready?"":"disabled"}>${ready?"Complete pen task":"Keep writing"}</button>`}`;
+ const b=$("penDone");if(b)b.onclick=()=>{S.pen[d]=today();addXp(30+pen.b*5+(S.diff??1)*20,"pen");save();renderTop();renderPenTask()}}
 function renderSongSel(){const s=curSong();$("songSel").innerHTML=S.songs.slice().sort((a,b)=>b.at-a.at).map(x=>`<option value="${esc(x.id)}"${x.id===s.id?" selected":""}>${esc(x.title||"Untitled")} · ${countBars(x.body)} bars</option>`).join("");$("songTitle").value=s.title;$("songConcept").value=s.concept;$("songBody").value=s.body}
 function renderPen(){renderPenTask();renderSongSel();$("studyBody").value=S.study;renderMap();renderLines()}
 function renderMap(){const text=penMode==="write"?$("songBody").value:$("studyBody").value;const lines=text.split("\n");const groups=[];const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -826,14 +933,16 @@ $("mWrite").onclick=()=>setMode("write");$("mStudy").onclick=()=>setMode("study"
 function insertWord(w){const ta=penMode==="write"?$("songBody"):$("studyBody");const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;const before=ta.value.slice(0,s);const pad=before&&!/\s$/.test(before)?" ":"";ta.value=before+pad+w+ta.value.slice(e);const pos=s+pad.length+w.length;ta.focus();ta.setSelectionRange(pos,pos);ta.dispatchEvent(new Event("input"))}
 
 /* rhyme bank */
-$("rbForm").addEventListener("submit",async e=>{e.preventDefault();const w=$("rbWord").value.trim().toLowerCase();if(!w)return;const out=$("rbRes");out.innerHTML='<p class="note">Looking up rhymes…</p>';
- try{const q=encodeURIComponent(w);const [a,b]=await Promise.all([fetch("https://api.datamuse.com/words?rel_rhy="+q+"&md=s&max=60").then(r=>r.json()),fetch("https://api.datamuse.com/words?rel_nry="+q+"&md=s&max=30").then(r=>r.json())]);
-  const by={};for(const x of a){if(/[^a-z' ]/.test(x.word))continue;const n=x.numSyllables||1;(by[n]=by[n]||[]).push(x.word)}
-  const near=b.map(x=>x.word).filter(x=>!/[^a-z' ]/.test(x)&&!a.some(y=>y.word===x)).slice(0,20);
-  let h=Object.keys(by).sort((x,y)=>x-y).map(n=>`<div><h4>${n} syllable${n>1?"s":""}</h4><div class="chips">${by[n].slice(0,20).map(x=>`<button type="button" class="wd" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("");
-  if(near.length)h+=`<div><h4>Near rhymes</h4><div class="chips">${near.map(x=>`<button type="button" class="wd" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
-  out.innerHTML=h||'<p class="note">No rhymes found. Try a simpler word.</p>'}
- catch(err){out.innerHTML='<p class="note">Couldn\'t reach the rhyme service. Check your connection and try again.</p>'}});
+let RD=null,RDp=null;
+function loadRD(){if(RD)return Promise.resolve(RD);if(RDp)return RDp;RDp=fetch("rhymes.json").then(r=>{if(!r.ok)throw new Error("http");return r.json()}).then(j=>{const w2r={},groups={},vow={};for(const rp in j){const ws=j[rp].split(" ").map(x=>{const m=x.match(/^(.*?)(\d+)$/);return[m[1],+m[2]]});groups[rp]=ws;ws.forEach(([w])=>{if(!w2r[w])w2r[w]=rp});const v=rp.split(" ").filter(x=>/\d/.test(x)).join(" ");(vow[v]=vow[v]||[]).push(rp)}RD={w2r,groups,vow};return RD}).catch(e=>{RDp=null;throw e});return RDp}
+function rbRender(by,near,src){const out=$("rbRes");const chips=a=>`<div class="chips">${a.map(x=>`<button type="button" class="wd" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+ let h=Object.keys(by).sort((x,y)=>x-y).map(n=>`<div><h4>${n} syllable${n>1?"s":""}</h4>${chips(by[n].slice(0,24))}</div>`).join("");if(near.length)h+=`<div><h4>Near rhymes (same vowel sounds)</h4>${chips(near.slice(0,30))}</div>`;
+ out.innerHTML=h?h+`<p class="note">${esc(src)}</p>`:'<p class="note">No rhymes found. Try a simpler word.</p>'}
+$("rbForm").addEventListener("submit",async e=>{e.preventDefault();const raw=$("rbWord").value.trim().toLowerCase();const w=(raw.split(/\s+/).pop()||"").replace(/[^a-z']/g,"");if(!w)return;const out=$("rbRes");out.innerHTML='<p class="note">Looking up rhymes…</p>';
+ try{const d=await loadRD();const rp=d.w2r[w];if(rp){const by={};d.groups[rp].forEach(([x,n])=>{if(x!==w)(by[n]=by[n]||[]).push(x)});const v=rp.split(" ").filter(x=>/\d/.test(x)).join(" ");const near=[];for(const g of d.vow[v]||[])if(g!==rp)for(const [x] of d.groups[g])if(near.length<60)near.push(x);rbRender(by,near.sort(()=>Math.random()-.5),"Built-in dictionary · works offline");if(Object.keys(by).length||near.length)return}}catch(err){}
+ try{const q=encodeURIComponent(w),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);const [a,b]=await Promise.all([fetch("https://api.datamuse.com/words?rel_rhy="+q+"&md=s&max=60",{signal:ctl.signal}).then(r=>r.json()),fetch("https://api.datamuse.com/words?rel_nry="+q+"&md=s&max=30",{signal:ctl.signal}).then(r=>r.json())]);clearTimeout(tm);
+  const by={};for(const x of a){if(/[^a-z' ]/.test(x.word))continue;const n=x.numSyllables||1;(by[n]=by[n]||[]).push(x.word)}rbRender(by,b.map(x=>x.word).filter(x=>!/[^a-z' ]/.test(x)&&!a.some(y=>y.word===x)),"From Datamuse")}
+ catch(err){out.innerHTML='<p class="note">"'+esc(w)+'" isn\'t in the built-in dictionary and the online lookup couldn\'t be reached. Try a more common word.</p>'}});
 $("rbRes").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)insertWord(b.dataset.w)});
 
 /* line bank */
@@ -889,7 +998,8 @@ const KICKS={trap:[[0,7,10],[0,3,10,11],[0,6,10],[0,7,8,14],[0,2,10,13]],rage:[[
 const HALF={trap:1,rage:1,plugg:1,jerk:0,bounce:0,boombap:0};
 const SBPM={trap:140,rage:155,plugg:140,jerk:150,bounce:104,boombap:88};
 const SNAME={trap:"Dark trap",rage:"Rage",plugg:"Plugg",jerk:"Jerk / digi",bounce:"Bounce",boombap:"Boom bap"};
-function genDrums(lvl){const style=pick(lvl<=2?["trap","bounce","boombap","plugg"]:Object.keys(KICKS));let k=pick(KICKS[style]).slice();if(lvl===1)k=pick([[0,8],[0,10],[0,7,10],[0,6,10],[0,3,8],[0,4,8,12]]);
+function genDrums(lvl){if(lvl>=7){const r=genDrums(6),d=r.drums;d.clap=d.clap||Array(16).fill(0);shuffle([7,10,15,11,13,3]).filter(x=>!d.clap[x]&&!d.kick[x]).slice(0,2).forEach(x=>d.clap[x]=1);d.hat[pick([6,7,14,15])]=3;d.hat[pick([2,3,10,11])]=2;const ks=[1,5,9,13].filter(x=>!d.kick[x]&&!d.clap[x]);if(ks.length)d.kick[pick(ks)]=1;d.perc=arr([pick([3,11]),pick([5,13])]);if(lvl>=8){r.bpm=125+Math.floor(Math.random()*9)*5;r.swing=Math.random()<.5?.08:0;r.blind=1}return r}
+const style=pick(lvl<=2?["trap","bounce","boombap","plugg"]:Object.keys(KICKS));let k=pick(KICKS[style]).slice();if(lvl===1)k=pick([[0,8],[0,10],[0,7,10],[0,6,10],[0,3,8],[0,4,8,12]]);
  if(lvl>=6&&Math.random()<.7){const ex=pick([3,5,9,13,14,15].filter(x=>!k.includes(x)));if(ex!=null)k.push(ex)}
  const d={kick:arr(k)};if(lvl>=2){d.clap=arr(HALF[style]?[8]:[4,12]);if(lvl>=6&&(style==="jerk"||Math.random()<.4))d.clap[pick([15,11,7])]=1}
  if(lvl>=3)d.hat=arr(lvl===3&&Math.random()<.5?[0,2,4,6,8,10,12,14]:Math.random()<.5?[0,2,4,6,8,10,12,14]:[...Array(16).keys()]);
@@ -898,10 +1008,10 @@ function genDrums(lvl){const style=pick(lvl<=2?["trap","bounce","boombap","plugg
  return{style,bpm:SBPM[style],drums:d}}
 function genBass(lvl){const style=pick(["trap","rage","plugg","jerk","bounce"]),k=pick(KICKS[style]),notes=Array(16).fill(null);
  const pool=lvl===1?[0]:lvl===2?[0,pick([3,4,5])]:lvl===3?[0,pick([2,3]),pick([4,5]),pick([6,7])]:[0,1,2,3,4,5,6,7];
- k.forEach((s,i)=>notes[s]=i===0?0:pick(pool));if(lvl>=4){const ex=pick([1,4,5,9,13,14].filter(x=>notes[x]==null));notes[ex]=pick(pool)}
+ k.forEach((s,i)=>notes[s]=i===0?0:pick(pool));if(lvl>=5){shuffle([1,2,4,5,6,9,12,13,14,15].filter(x=>notes[x]==null)).slice(0,3).forEach(x=>notes[x]=pick(pool))}if(lvl>=4){const ex=pick([1,4,5,9,13,14].filter(x=>notes[x]==null));notes[ex]=pick(pool)}
  return{style,bpm:SBPM[style],bass:notes,drums:{clap:arr(HALF[style]?[8]:[4,12]),hat:arr([0,2,4,6,8,10,12,14])},kit:{dist:style==="rage"?2.5:.8,glide:1,len:1.2}}}
-function genMel(lvl){const steps=lvl===1?[0,4,8]:lvl===2?pick([[0,2,4,8,12],[0,4,6,8,12],[0,3,6,8,12]]):lvl===3?pick([[0,2,3,6,8,10,12],[0,3,4,6,8,11,14]]):pick([[0,2,3,5,6,8,10,11,14],[0,1,3,6,7,9,10,12,14]]);
- const mel=Array(16).fill(null);let cur=pick([0,2,4,7]);steps.forEach((s,i)=>{if(i){const j=lvl===1?pick([-1,1,2,-2]):lvl===2?pick([-2,-1,1,2,3]):pick([-4,-3,-2,-1,1,2,3,4,5]);cur=Math.max(0,Math.min(9,cur+j))}mel[s]=cur});
+function genMel(lvl){const steps=lvl===1?[0,4,8]:lvl===2?pick([[0,2,4,8,12],[0,4,6,8,12],[0,3,6,8,12]]):lvl===3?pick([[0,2,3,6,8,10,12],[0,3,4,6,8,11,14]]):lvl===4?pick([[0,2,3,5,6,8,10,11,14],[0,1,3,6,7,9,10,12,14]]):shuffle([...Array(16).keys()]).slice(0,12).sort((a,b)=>a-b);
+ const mel=Array(16).fill(null);let cur=pick([0,2,4,7]);steps.forEach((s,i)=>{if(i){const j=lvl===1?pick([-1,1,2,-2]):lvl===2?pick([-2,-1,1,2,3]):lvl>=5?pick([-6,-5,-4,-2,2,4,5,6,7]):pick([-4,-3,-2,-1,1,2,3,4,5]);cur=Math.max(0,Math.min(9,cur+j))}mel[s]=cur});
  return{style:"melody",bpm:pick([120,130,140]),mel,melOct:1,kit:{mel:pick(["bell","keys","pluck"])},drums:{}}}
 function styleToPat(k,bpm){const st=STYLES[k];const d={kick:arr(st.k)};if(k==="boombap")d.snare=arr(st.s);else d.clap=arr(st.s);let h;
  if(st.hat==="16skip")h=arr([0,2,3,4,6,7,8,10,11,12,14,15]);else if(st.hat==="roll16"){h=Array(16).fill(1);h[12]=3}else if(st.hat==="sparse")h=arr([0,4,8,12]);else{h=arr([0,2,4,6,8,10,12,14]);if(st.hat==="roll8"){h[14]=2;d.ohat=arr([6])}if(st.hat==="trip"){h[7]=2;h[15]=2}}if(st.hat==="16skip")h[14]=2;d.hat=h;if(st.perc)d.perc=arr(st.perc);if(st.ghost)d.ghost=arr(st.ghost);
@@ -909,9 +1019,9 @@ function styleToPat(k,bpm){const st=STYLES[k];const d={kick:arr(st.k)};if(k==="b
  return{style:k,bpm:bpm||st.bpm,drums:d,bass,mel,melOct:st.mel==="saw"||st.mel==="square"?1:2,prog:st.prog,swing:st.swing||0,kit:{mel:st.mel||"keys",dist:st.b8?st.b8.dist:.3,glide:st.b8?st.b8.glide:0,len:st.b8?st.b8.len*1.6:.5}}}
 
 /* ---------- studio: drills ---------- */
-const DLV=["Kick only","Kick + clap","Add hi-hats","Hat rolls","Open hats + percs","Full patterns"];
-const BLV=["Timing only (all on A)","Two notes","Three or four notes","Any note in the scale"];
-const MLV=["3 notes, small steps","5 notes","7 notes with jumps","9 notes, busy rhythm"];
+const DLV=["Kick only","Kick + clap","Add hi-hats","Hat rolls","Open hats + percs","Full patterns","Pro: ghost claps, 4-hit rolls, offbeat kicks","Blind: odd tempo, swing, no click"];
+const BLV=["Timing only (all on A)","Two notes","Three or four notes","Any note in the scale","Busy 808: off-kick notes and slides"];
+const MLV=["3 notes, small steps","5 notes","7 notes with jumps","9 notes, busy rhythm","12 notes, big leaps"];
 const DROWS={kick:"Kick",clap:"Clap",hat:"Hat",ohat:"Open hat",perc:"Perc",snare:"Snare"};
 function drumRows(l){return l===1?["kick"]:l===2?["kick","clap"]:l<=4?["kick","clap","hat"]:["kick","clap","hat","ohat","perc"]}
 const MODES=[["drums","Drum ear"],["bass","808 ear"],["tune","808 tune"],["mel","Melody ear"],["speed","Speed round"],["id","Beat ID"]];
@@ -922,7 +1032,9 @@ fixStudio();
 function emptyUser(kind){return kind==="drums"?{drums:Object.fromEntries(Object.keys(DROWS).map(k=>[k,Array(16).fill(0)]))}:kind==="bass"?{bass:Array(16).fill(null)}:{mel:Array(16).fill(null)}}
 function newDrill(kind){const lv=ST()[kind].lvl;const target=kind==="drums"?genDrums(lv):kind==="bass"?genBass(lv):genMel(lv);D={kind,lvl:lv,target,user:emptyUser(kind),checks:0,res:null,revealed:false,done:false,hint:false}}
 function userPat(){const t=D.target;if(D.kind==="drums")return{bpm:t.bpm,drums:D.user.drums};if(D.kind==="bass")return Object.assign({},t,{bass:D.user.bass});return Object.assign({},t,{mel:D.user.mel})}
-function withOpts(p){return Object.assign({},p,{bpm:Math.round(p.bpm*(slow?.75:1)),click:clickOn})}
+const LISTEN=[null,{loops:8,max:6},{loops:4,max:3}];
+function lisTxt(){const lim=LISTEN[S.diff??1];if(!lim||!D)return"Rookie: unlimited listens. Pro and Elite limit listens (set in the Booth).";return DIFFS[S.diff]+": "+Math.max(0,lim.max-(D.listens||0))+"/"+lim.max+" listens left, "+lim.loops+" loops each. Unused listens = bonus XP."}
+function withOpts(p){return Object.assign({},p,{bpm:Math.round(p.bpm*(slow&&!p.blind?.75:1)),click:clickOn&&!p.blind})}
 function rowsFor(d){if(d.kind==="drums")return drumRows(d.lvl).map(id=>({id,label:DROWS[id]}));const n=d.kind==="bass"?8:10,o=d.kind==="bass"?1:(d.melOct??d.target?.melOct??1)+2;return Array.from({length:n},(_,i)=>{const dg=n-1-i;return{id:dg,label:degName(dg,o)}})}
 function score(d){let hit=0,miss=0,extra=0;const cells={};
  if(d.kind==="drums"){for(const id of drumRows(d.lvl)){for(let s=0;s<16;s++){const t=d.target.drums[id]?.[s]||0,u=d.user.drums[id][s]||0;if(t&&u){if(t===u){hit++;cells[id+":"+s]="ok"}else{hit+=.5;miss+=.5;cells[id+":"+s]="near"}}else if(t){miss++;cells[id+":"+s]="miss"}else if(u){extra++;cells[id+":"+s]="extra"}}}}
@@ -955,7 +1067,7 @@ function renderDrillArea(){renderModes();const A=$("drillArea");
  A.innerHTML=`<div class="lvls">${LV.map((n,i)=>`<button type="button" class="sm lv" data-lv="${i+1}" aria-pressed="${st.lvl===i+1}" ${i+1>st.unl?"disabled":""}>L${i+1}${i+1>st.unl?" locked":""}</button>`).join("")}</div>
  <h3 style="margin-top:12px">Level ${D.lvl}: ${esc(LV[D.lvl-1])}</h3>
  <p class="note">${esc(styleTxt)} · ${t.bpm} BPM${slow?" (playing at "+Math.round(t.bpm*.75)+")":""} · ${st.unl>=LV.length?"All levels unlocked":need>0&&st.lvl===st.unl?need+" more pass"+(need>1?"es":"")+" unlocks L"+(st.unl+1):"Pass 90% to score"}</p>
- <p class="dim" style="margin-top:6px">${esc(help)}</p>
+ <p class="dim" style="margin-top:6px">${esc(help)}${t.blind?" Blind level: no metronome and slow-down is off.":""}</p><p class="note" id="lis" style="margin-top:4px">${lisTxt()}</p>
  ${transport(`<button type="button" data-act="reveal">Reveal</button>${mode==="mel"?'<button type="button" data-act="hint">Hint</button>':""}<button type="button" data-act="new">New pattern</button>`)}
  <div id="gridBox">${gridHTML(D,D.revealed)}</div>
  <p id="fb" class="fb" aria-live="polite">${D.res?fbText(D.res):""}</p>
@@ -968,17 +1080,17 @@ function wireDrill(A){const box=$("gridBox");
  A.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{stopAllAudio();ST()[mode].lvl=+b.dataset.lv;save();newDrill(mode);renderDrillArea()});
  A.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>drillAct(b.dataset.act))}
 function drillAct(a){const box=$("gridBox");
- if(a==="target")plStart(()=>withOpts(D.target),onStepGrid(box));
+ if(a==="target"){const lim=LISTEN[S.diff??1];if(mode!=="speed"&&lim){D.listens=D.listens||0;if(D.listens>=lim.max&&!D.done&&!D.revealed){toast("Out of listens. Trust your ears, check, or reveal");return}if(!D.done&&!D.revealed)D.listens++;clearTimeout(D.lt);const bar=4*60/(withOpts(D.target).bpm);D.lt=setTimeout(()=>{if(PL.timer)plStop()},lim.loops*bar*1000+150);const li=$("lis");if(li)li.textContent=lisTxt()}plStart(()=>withOpts(D.target),onStepGrid(box))}
  if(a==="mine")plStart(()=>withOpts(userPat()),onStepGrid(box));
  if(a==="stop")plStop();
- if(a==="new"){stopAllAudio();newDrill(mode);renderDrillArea()}
+ if(a==="new"){if(D)clearTimeout(D.lt);stopAllAudio();newDrill(mode);renderDrillArea()}
  if(a==="clear"){D.user=emptyUser(D.kind);D.res=null;box.innerHTML=gridHTML(D,D.revealed);$("fb").textContent=""}
  if(a==="hint"){D.hint=true;box.innerHTML=gridHTML(D,D.revealed)}
  if(a==="reveal"){D.revealed=true;D.res=score(D);box.innerHTML=gridHTML(D,true);$("fb").textContent="Answer shown with green outlines. Copy it in to learn the pattern, then hit New pattern. No pass for revealed drills.";renderDrillArea()}
  if(a==="midiT")exportMidi(D.target,"target-"+(D.kind)+"-L"+D.lvl);
  if(a==="midiU")exportMidi(userPat(),"my-"+D.kind+"-L"+D.lvl);
  if(a==="check"){if(mode==="speed")return speedCheck();D.checks++;D.res=score(D);box.innerHTML=gridHTML(D,D.revealed);$("fb").textContent=fbText(D.res);if(PL.onStep)PL.onStep=onStepGrid(box);
-  if(D.res.acc>=.9&&!D.done&&!D.revealed){D.done=true;const st=ST()[mode];let xp=Math.round((15+D.lvl*5)*D.res.acc)+(D.checks===1&&D.res.acc===1?15:0)-(D.hint?5:0);st.passes[D.lvl]=(st.passes[D.lvl]||0)+1;
+  if(D.res.acc>=.9&&!D.done&&!D.revealed){D.done=true;const st=ST()[mode];const lim=LISTEN[S.diff??1];let xp=Math.round((15+D.lvl*5)*D.res.acc)+(D.checks===1&&D.res.acc===1?15:0)-(D.hint?5:0)+(lim?Math.max(0,lim.max-(D.listens||0))*4:0);st.passes[D.lvl]=(st.passes[D.lvl]||0)+1;
    const LV=mode==="drums"?DLV:mode==="bass"?BLV:MLV;let up="";if(D.lvl===st.unl&&st.passes[D.lvl]>=3&&st.unl<LV.length){st.unl++;up=" Level "+st.unl+" unlocked."}
    studioPass();addXp(xp,mode==="drums"?"drum ear":mode==="bass"?"808 ear":"melody ear");save();renderTop();$("fb").textContent=fbText(D.res)+" Passed! +"+xp+" XP."+up+" Hit New pattern for the next one.";
    const m=document.querySelector('[data-act="midiT"]');if(m)m.disabled=false}}}
@@ -1157,7 +1269,7 @@ $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)ret
 $("reset").addEventListener("click",e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again — this wipes your progress and songs";setTimeout(()=>{delete b.dataset.armed;b.textContent="Reset everything"},4000);return}S=BLANK();fixStudio();save();sel=1;renderAll();toast("Reset")});
 
 function renderAll(){renderTop();renderDrill();route()}
-if(/[?&]test\b/.test(location.search))window.__fg={D:()=>D,S:()=>S,SP:()=>SP,TU:()=>TU,ID:()=>ID,run:()=>run};
+if(/[?&]test\b/.test(location.search))window.__fg={sel:d=>{sel=d;renderDrill()},D:()=>D,S:()=>S,SP:()=>SP,TU:()=>TU,ID:()=>ID,run:()=>run};
 if(!S.barTotal)S.barTotal=totalBars();
 renderAll();
 if(SR)micHint();

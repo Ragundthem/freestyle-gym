@@ -4,6 +4,7 @@ A freestyle and songwriting training game. You get a 30-day plan where each day 
 
 ## Features
 
+- **Difficulty:** Rookie, Pro or Elite, and each drill levels itself up (6 levels) when you crush it. Prompts never repeat within a session and avoid your last ~400 prompts.
 - **Booth:** live mic transcription, rhyme and prompt highlighting, a flow streak timer, recorded takes with the beat mixed in, and a "steal your best lines" picker.
 - **Beats:** Rage, Jerk / digi, Plugg, Dark trap, Bounce and Boom bap. Every sound is synthesized in the browser, so there are no audio files. You can set any BPM from 60 to 180, with quick buttons for 104, 114, 120, 140 and 150.
 - **My beats:** load your own instrumentals (MP3, WAV, M4A). They loop under the drill, get saved into your recorded takes, and the BPM is detected automatically (or tap it in). You can also paste YouTube type beat links, which play in the YouTube player.
@@ -18,7 +19,7 @@ A freestyle and songwriting training game. You get a 30-day plan where each day 
 ## Put it on GitHub Pages
 
 1. Create a new public repo on GitHub, for example `freestyle-gym`.
-2. Upload every file in this folder to the repo root: `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`, `README.md`.
+2. Upload every file in this folder to the repo root: `index.html`, `rhymes.json`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`, `README.md`.
 3. Go to **Settings → Pages**. Under "Build and deployment", pick **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**.
 4. Wait about a minute. Your app will be live at `https://YOUR-USERNAME.github.io/freestyle-gym/`.
 
@@ -36,10 +37,10 @@ Every MIDI file has a Drums track (channel 10: kick 36, snare 38, clap 39, close
 - **Where the mic works:** live transcription uses the browser's built-in speech recognition. It works best in Chrome on Android or a computer. Safari on iPhone works on recent iOS versions. Firefox has no speech recognition, so it falls back to honor mode.
 - **Use headphones** so the mic hears you, not the beat.
 - **Where your data lives:** everything is saved in the browser on that device. Progress, songs and banks go in localStorage, and audio takes go in IndexedDB. Use **Progress → Export backup** to move to a new device. Audio takes aren't included in backups, so download any you want to keep.
-- **Rhyme bank:** this uses the free [Datamuse API](https://www.datamuse.com/api/), so it needs internet. Everything else works offline once the app has loaded.
+- **Rhyme bank:** uses the built-in dictionary in `rhymes.json` (14,000 words, works offline), and falls back to the free [Datamuse API](https://www.datamuse.com/api/) for rare words.
 - **YouTube beats** play through YouTube's own player, so they aren't in your recorded takes. Download free-for-practice type beats as MP3 if you want them in takes.
 - **Rhyme detection is a rough sound match.** It's a hype meter, not a judge.
 
 ## Updating
 
-Edit `index.html`, then bump `VERSION` in `sw.js` (it's at `fgym-v5` now, so use `fgym-v6` next) so phones pick up the new version.
+Edit `index.html`, then bump `VERSION` in `sw.js` (it's at `fgym-v9` now, so use `fgym-v10` next) so phones pick up the new version.
