@@ -255,6 +255,7 @@ h4.bk{margin:14px 0 4px;font-size:14px;color:var(--rose)}
         <div class="controls">
           <button type="button" class="sm" id="preview">Preview beat</button>
           <label for="vol">Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+          <label for="liveOn"><input id="liveOn" type="checkbox" checked> Live scoring</label>
           <label for="recOn"><input id="recOn" type="checkbox" checked> Record take</label>
         </div>
         <p class="note" id="styleNote" style="text-align:center;max-width:46ch"></p>
@@ -618,6 +619,11 @@ const beatActive=()=>!!(beatT||fileSrc||ytOn);
 $("style").innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join("");
 $("bpmChips").innerHTML=[104,114,120,140,150].map(b=>`<button type="button" class="sm" data-bpm="${b}">${b}</button>`).join("");
 function markBpm(){const v=getBpm();document.querySelectorAll("[data-bpm]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.bpm===v));document.querySelectorAll("[data-bpm]").forEach(b=>{b.style.background=+b.dataset.bpm===v?"var(--ink)":"";b.style.color=+b.dataset.bpm===v?"var(--bg)":""})}
+function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function micPrefs(){try{localStorage.setItem("fgymMic",JSON.stringify({live:$("liveOn").checked,rec:$("recOn").checked}))}catch(e){}}
+function micHint(){const live=$("liveOn").checked,rec=$("recOn").checked;$("micnote").textContent=!live&&!rec?"Mic off: the beat stays full volume. You'll check in at the end (honor mode).":IOS?"On iPhone, the beat gets quieter while the mic is on. Turn off Live scoring and Record take to keep it full volume.":"Use headphones so the mic hears you, not the beat."}
+try{const mp=JSON.parse(localStorage.getItem("fgymMic")||"null");if(mp){$("liveOn").checked=mp.live!==false;$("recOn").checked=mp.rec!==false}}catch(e){}
+["liveOn","recOn"].forEach(id=>$(id).addEventListener("change",()=>{micPrefs();micHint()}));
 function beatPrefs(){try{localStorage.setItem("fgymBeat",JSON.stringify({style:$("style").value,bpm:getBpm()}))}catch(e){}}
 try{const bp=JSON.parse(localStorage.getItem("fgymBeat")||"null");if(bp&&STYLES[bp.style]){$("style").value=bp.style;$("bpm").value=bp.bpm}else $("style").value="jerk"}catch(e){$("style").value="jerk"}
 function styleNote(){const c=curSrc();if(c.kind==="file"){$("styleNote").textContent=c.b?"Your beat: "+c.b.name+". It loops for the whole drill, and prompts change every 4 bars at "+getBpm()+" BPM — fix the BPM if they feel off.":"";return}if(c.kind==="yt"){$("styleNote").textContent="YouTube beat. Use headphones so the mic only hears you. Prompts follow the BPM box.";return}const st=c.st||{};$("styleNote").textContent=st.note||"Drills run silent. Hum your own beat or play one from your phone."}
@@ -634,7 +640,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)$("micnote").textContent="Live transcription needs Chrome, Edge or Safari. This browser runs honor mode: rap out loud and check in at the end.";
 let rec=null;
 let dictNS=null;
-try{window.claude?.use?.("dictation")?.then(d=>{if(!d)return;dictNS=d;$("micnote").textContent="Use headphones so the mic hears you, not the beat.";
+try{window.claude?.use?.("dictation")?.then(d=>{if(!d)return;dictNS=d;micHint();
  d.onPartial(({text})=>{if(!run||run.ended||run.manual)return;run.partial=text||"";heard();show()});
  d.onFinal(({text})=>{if(!run||run.manual)return;run.finals+=" "+(text||"");run.partial="";if(!run.ended){heard();show()}});
  d.onState(({state,reason})=>{if(state!=="idle"||!run||run.ended||run.manual)return;if(reason==="viewer_stopped"){finish(false);return}if(reason==="stopped")return;
@@ -713,7 +719,7 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="M
 async function btMic(){try{const d=await navigator.mediaDevices.enumerateDevices();return d.some(x=>x.kind==="audioinput"&&/airpods|bluetooth|beats|buds|headset|hands-free|wireless/i.test(x.label||""))}catch(e){return false}}
 function killTake(){if(!mrec)return;const m=mrec;mrec=null;try{m.ondataavailable=null;m.onstop=null;m.stop()}catch(e){}if(micStream)micStream.getTracks().forEach(t=>t.stop());try{master.disconnect(mixDest._bg)}catch(e){}}
 async function takeMaybe(){if(!$("recOn").checked||!run)return;if(IOS&&!run.manual&&await btMic()){$("micnote").textContent="AirPods connected: on iPhone the live transcript and a recording can't share a Bluetooth mic, so this session scores you but doesn't save a take. Use wired headphones, or turn off Record take, to hide this note.";return}takeStart()}
-async function takeStart(){if(!$("recOn").checked||!window.MediaRecorder||!navigator.mediaDevices)return;try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!run||run.ended){micStream.getTracks().forEach(t=>t.stop());return}
+async function takeStart(){if(!$("recOn").checked||!window.MediaRecorder||!navigator.mediaDevices)return;try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!run||run.ended){micStream.getTracks().forEach(t=>t.stop());return}
  ensureAc();mixDest=ac.createMediaStreamDestination();const src=ac.createMediaStreamSource(micStream);const mg=ac.createGain();mg.gain.value=1.4;src.connect(mg).connect(mixDest);const bg=ac.createGain();bg.gain.value=.5;master.connect(bg);bg.connect(mixDest);mixDest._bg=bg;
  chunks=[];mrec=new MediaRecorder(mixDest.stream);mrec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mrec.start(1000)}catch(e){mrec=null}}
 function takeStop(meta){return new Promise(res=>{if(!mrec){res(null);return}const m=mrec;mrec=null;m.onstop=async()=>{const blob=new Blob(chunks,{type:m.mimeType||"audio/webm"});if(micStream)micStream.getTracks().forEach(t=>t.stop());try{master.disconnect(mixDest._bg)}catch(e){}
@@ -732,7 +738,8 @@ $("go").addEventListener("click",()=>{if(run){finish(false);return}
  if(previewing){beatStop();previewing=false;$("preview").textContent="Preview beat"}
  plStop();
  const p=PLAN[sel-1];
- run={p,t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p),pi:-1,nextP:0,hits:new Set(),manual:!(SR||dictNS),ended:false};
+ run={p,t0:performance.now(),finals:"",partial:"",last:performance.now(),flowStart:null,bestFlow:0,prompts:promptList(p),pi:-1,nextP:0,hits:new Set(),manual:!(SR||dictNS)||!$("liveOn").checked,ended:false};
+ setSession(run.manual&&!$("recOn").checked?"playback":"play-and-record");
  if(!run.manual&&!recStart())run.manual=true;
  beatStart();takeMaybe();
  $("result").hidden=true;$("go").textContent="Stop";$("go").classList.add("stop");$("onair").classList.add("live");$("onairT").textContent=run.manual?"Live · no mic":"On air";
@@ -754,7 +761,7 @@ function show(){const a=analyze((run.finals+" "+run.partial).trim());const nf=ru
  const hs=new Set([...run.hits].map(h=>clean(h.split(" ")[0])));
  $("tx").innerHTML=a.words.map((w,i)=>{const c=a.cl[i];let s=esc(w);if(hs.has(c)||a.chain.has(c))s='<mark class="hit">'+s+"</mark>";else if(a.rh.has(i))s="<mark>"+s+"</mark>";return i>=nf?'<span class="p">'+s+"</span>":s}).join(" ")||'<p class="empty">Listening…</p>';
  $("tx").scrollTop=$("tx").scrollHeight;return a}
-async function finish(full){if(!run||run.ended)return;run.ended=true;cancelAnimationFrame(tick.raf);beatStop();
+async function finish(full){if(!run||run.ended)return;run.ended=true;setTimeout(()=>setSession("playback"),1500);cancelAnimationFrame(tick.raf);beatStop();
  $("go").textContent="Start session";$("go").classList.remove("stop");$("onair").classList.remove("live");$("onairT").textContent="Off air";
  const r=run,p=r.p,el=Math.min(p.secs,(performance.now()-r.t0)/1000);
  await Promise.race([Promise.resolve(recStop()),new Promise(z=>setTimeout(z,2500))]);await new Promise(z=>setTimeout(z,400));
@@ -1153,6 +1160,7 @@ function renderAll(){renderTop();renderDrill();route()}
 if(/[?&]test\b/.test(location.search))window.__fg={D:()=>D,S:()=>S,SP:()=>SP,TU:()=>TU,ID:()=>ID,run:()=>run};
 if(!S.barTotal)S.barTotal=totalBars();
 renderAll();
+if(SR)micHint();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
